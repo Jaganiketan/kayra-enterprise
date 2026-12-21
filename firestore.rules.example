@@ -1,61 +1,38 @@
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
     function isAdmin() {
-      return request.auth != null && request.auth.uid == 'nXHIW6ntWCZilxyxoupg9kgATsy2';
+      return request.auth != null && request.auth.uid == "nXHIW6ntWCZilxyxoupg9kgATsy2";
     }
-
-    // Public catalogue: visitors may read products/categories and public store settings.
-    match /products/{productId} {
+    match /products/{id} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow create, update, delete: if isAdmin();
     }
-    match /categories/{categoryId} {
+    match /categories/{id} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow create, update, delete: if isAdmin();
     }
-    match /settings/public {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-    match /settings/{settingId} {
-      allow read, write: if isAdmin();
-    }
-
-    // MVP order intake: visitors can create pending orders only; they cannot read,
-    // edit, or delete orders. Admin must verify prices/stock before fulfilment.
-    match /orders/{orderId} {
-      allow create: if
-        request.resource.data.status == 'pending' &&
-        request.resource.data.source == 'website_v2' &&
-        request.resource.data.customerName is string &&
-        request.resource.data.customerName.size() >= 2 &&
-        request.resource.data.customerName.size() <= 80 &&
-        request.resource.data.phone is string &&
-        request.resource.data.phone.size() >= 10 &&
-        request.resource.data.phone.size() <= 16 &&
-        request.resource.data.address is string &&
-        request.resource.data.address.size() >= 5 &&
-        request.resource.data.address.size() <= 500 &&
-        request.resource.data.items is list &&
-        request.resource.data.items.size() >= 1 &&
-        request.resource.data.items.size() <= 30 &&
-        request.resource.data.total is number &&
-        request.resource.data.total >= 0 &&
-        request.resource.data.total <= 10000000;
+    match /orders/{id} {
+      allow create: if request.resource.data.status == "pending"
+        && request.resource.data.quantity is number
+        && request.resource.data.quantity > 0
+        && request.resource.data.quantity <= 100
+        && request.resource.data.price is number
+        && request.resource.data.price >= 0
+        && request.resource.data.total is number
+        && request.resource.data.total >= 0;
       allow read, update, delete: if isAdmin();
     }
-
-    // Public website may submit a customer contact record. Only admin can read/manage it.
-    match /customers/{customerId} {
-      allow create: if
-        request.resource.data.name is string &&
-        request.resource.data.name.size() >= 2 &&
-        request.resource.data.name.size() <= 80 &&
-        request.resource.data.phone is string &&
-        request.resource.data.phone.size() >= 10 &&
-        request.resource.data.phone.size() <= 16;
+    match /customers/{id} {
+      allow create: if request.resource.data.name is string
+        && request.resource.data.phone is string
+        && request.resource.data.marketingConsent == true
+        && request.resource.data.source == "website_popup";
       allow read, update, delete: if isAdmin();
+    }
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }
