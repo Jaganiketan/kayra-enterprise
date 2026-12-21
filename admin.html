@@ -1,2470 +1,314 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-
-<meta charset="UTF-8">
-
-<meta
-name="viewport"
-content="width=device-width,initial-scale=1.0"
->
-
-<title>Kayra Enterprise - Admin</title>
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kayra Enterprise — Admin V4</title>
 <style>
-
-*{
-box-sizing:border-box;
-}
-
-body{
-margin:0;
-font-family:Arial,sans-serif;
-background:#f3f5f4;
-color:#222;
-}
-
-.header{
-background:#064d35;
-color:white;
-padding:20px;
-text-align:center;
-}
-
-.header h1{
-margin:0;
-font-size:25px;
-}
-
-.header p{
-margin:6px 0 0;
-font-size:13px;
-}
-
-.container{
-max-width:700px;
-margin:auto;
-padding:15px;
-}
-
-.card{
-background:white;
-border-radius:16px;
-padding:20px;
-margin-bottom:20px;
-box-shadow:0 4px 18px rgba(0,0,0,.08);
-}
-
-h2{
-color:#064d35;
-margin-top:0;
-}
-
-label{
-display:block;
-font-weight:bold;
-font-size:14px;
-margin:14px 0 6px;
-}
-
-input,
-select,
-textarea{
-width:100%;
-padding:13px;
-border:1px solid #ccc;
-border-radius:10px;
-font-size:15px;
-font-family:inherit;
-}
-
-textarea{
-min-height:100px;
-resize:vertical;
-}
-
-button{
-width:100%;
-padding:14px;
-margin-top:14px;
-border:0;
-border-radius:10px;
-background:#08a65c;
-color:white;
-font-size:16px;
-font-weight:bold;
-cursor:pointer;
-}
-
-button:active{
-transform:scale(.98);
-}
-
-button:disabled{
-opacity:.6;
-cursor:not-allowed;
-}
-
-.logout,
-.delete{
-background:#d93025;
-}
-
-.edit{
-background:#087f5b;
-}
-
-.stock{
-background:#555;
-}
-
-.message{
-display:none;
-margin-top:15px;
-padding:12px;
-border-radius:10px;
-text-align:center;
-font-weight:bold;
-}
-
-.success{
-display:block;
-background:#d9f8e8;
-color:#08733f;
-}
-
-.error{
-display:block;
-background:#ffe1e1;
-color:#a40000;
-}
-
-.user{
-background:#e9f8f0;
-padding:12px;
-border-radius:10px;
-margin-bottom:18px;
-font-size:14px;
-}
-
-#adminPanel{
-display:none;
-}
-
-.dashboard{
-display:grid;
-grid-template-columns:repeat(2,1fr);
-gap:10px;
-}
-
-.stat{
-background:#f1faf6;
-border-radius:12px;
-padding:15px;
-text-align:center;
-}
-
-.stat-number{
-font-size:25px;
-font-weight:bold;
-color:#064d35;
-}
-
-.stat-title{
-font-size:12px;
-margin-top:5px;
-}
-
-.photo-box{
-border:2px dashed #08a65c;
-border-radius:14px;
-padding:15px;
-text-align:center;
-background:#f5fff9;
-}
-
-.photo-box input{
-border:0;
-background:transparent;
-}
-
-.photo-preview-grid{
-display:grid;
-grid-template-columns:repeat(3,1fr);
-gap:8px;
-margin-top:12px;
-}
-
-.photo-preview-item{
-position:relative;
-aspect-ratio:1/1;
-border-radius:10px;
-overflow:hidden;
-background:#eee;
-}
-
-.photo-preview-item img{
-width:100%;
-height:100%;
-object-fit:contain;
-background:#f5f5f5;
-}
-
-.photo-number{
-position:absolute;
-left:5px;
-top:5px;
-background:#064d35;
-color:white;
-font-size:11px;
-font-weight:bold;
-padding:4px 7px;
-border-radius:15px;
-}
-
-.upload-status{
-margin-top:10px;
-font-size:13px;
-font-weight:bold;
-line-height:1.5;
-}
-
-.photo-count{
-margin-top:8px;
-font-size:13px;
-font-weight:bold;
-color:#064d35;
-}
-
-.check-row{
-display:flex;
-gap:10px;
-align-items:center;
-margin-top:15px;
-}
-
-.check-row input{
-width:20px;
-height:20px;
-}
-
-.check-row label{
-margin:0;
-}
-
-.search-box{
-margin-bottom:15px;
-}
-
-.product{
-border:1px solid #ddd;
-border-radius:14px;
-padding:15px;
-margin-top:15px;
-}
-
-.product-image{
-width:100%;
-height:200px;
-object-fit:contain;
-border-radius:12px;
-background:#f1f1f1;
-margin-bottom:10px;
-}
-
-.product h3{
-margin:5px 0;
-color:#064d35;
-}
-
-.product-meta{
-font-size:13px;
-line-height:1.6;
-}
-
-.price{
-font-size:20px;
-font-weight:bold;
-color:#08a65c;
-margin:8px 0;
-}
-
-.old-price{
-text-decoration:line-through;
-color:#888;
-font-size:14px;
-margin-left:6px;
-}
-
-.badges{
-display:flex;
-gap:6px;
-flex-wrap:wrap;
-margin:8px 0;
-}
-
-.badge{
-padding:5px 8px;
-border-radius:20px;
-font-size:11px;
-font-weight:bold;
-background:#eee;
-}
-
-.actions{
-display:flex;
-gap:8px;
-}
-
-.actions button{
-flex:1;
-}
-
-.back{
-display:block;
-text-align:center;
-color:#064d35;
-font-weight:bold;
-text-decoration:none;
-margin:20px;
-}
-
-.small{
-font-size:12px;
-color:#666;
-line-height:1.5;
-}
-
-.empty{
-text-align:center;
-padding:20px;
-color:#777;
-}
-
+*{box-sizing:border-box}body{margin:0;background:#f3f5f4;color:#222;font-family:Arial,sans-serif}.head{background:#064d35;color:#fff;padding:18px;text-align:center;position:sticky;top:0;z-index:5}.wrap{max-width:1000px;margin:auto;padding:12px}.card{background:#fff;border-radius:15px;padding:16px;margin:12px 0;box-shadow:0 3px 14px #0001}h2{color:#064d35;margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}@media(max-width:650px){.grid,.grid3{grid-template-columns:1fr}}input,select,textarea{width:100%;padding:11px;border:1px solid #ccc;border-radius:9px;margin-top:5px}label{font-size:13px;font-weight:bold;display:block;margin-top:9px}.btn{border:0;border-radius:9px;padding:11px 13px;font-weight:bold;cursor:pointer}.green{background:#08a65c;color:#fff}.red{background:#d93025;color:#fff}.gray{background:#555;color:#fff}.blue{background:#1769aa;color:#fff}.full{width:100%;margin-top:10px}.stat{text-align:center;background:#f1faf6;padding:12px;border-radius:10px}.num{font-size:22px;font-weight:bold;color:#087f5b}.small{font-size:12px;color:#666}.msg{display:none;padding:9px;margin-top:8px;border-radius:8px;text-align:center}.ok{display:block;background:#d9f8e8;color:#08733f}.err{display:block;background:#ffe1e1;color:#a40000}.item{border:1px solid #ddd;border-radius:12px;padding:11px;margin-top:9px}.item img{width:100%;height:180px;object-fit:contain;background:#f5f5f5;border-radius:9px}.row{display:flex;gap:7px}.row>*{flex:1}.actions{display:flex;gap:6px;margin-top:8px}.actions>*{flex:1}.thumbs{display:flex;gap:6px;overflow:auto;margin-top:7px}.thumb{width:64px;height:64px;object-fit:cover;border-radius:8px;border:2px solid #ddd}.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#eef6f2;margin:3px;font-size:12px}.hidden{display:none}.modal{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:12px;z-index:20}.modalbox{background:#fff;border-radius:15px;max-width:700px;width:100%;max-height:92vh;overflow:auto;padding:16px}.check{display:flex;align-items:center;gap:8px}.check input{width:auto}.danger{background:#fff1f1;border:1px solid #f3b3b3;padding:10px;border-radius:9px}
 </style>
-
 </head>
-
 <body>
+<div class="head"><h2 style="color:#fff;margin:0">Kayra Enterprise</h2><div>Admin Dashboard V4 · Store Management</div></div>
+<div class="wrap">
 
-<header class="header">
-
-<h1>Kayra Enterprise</h1>
-
-<p>Admin Product Management</p>
-
-</header>
-
-<div class="container">
-
-<!-- LOGIN -->
-
-<div class="card" id="loginPanel">
-
+<section id="login" class="card">
 <h2>🔐 Admin Login</h2>
+<label>Email<input id="email" type="email" autocomplete="username"></label>
+<label>Password<input id="pass" type="password" autocomplete="current-password"></label>
+<button id="loginBtn" class="btn green full">Login</button>
+<div id="loginMsg" class="msg"></div>
+</section>
 
-<label>Email</label>
-
-<input
-type="email"
-id="loginEmail"
-value="jaganiketan2@gmail.com"
->
-
-<label>Password</label>
-
-<input
-type="password"
-id="loginPassword"
-placeholder="Enter password"
->
-
-<button id="loginBtn">
-
-🔐 Login
-
-</button>
-
-<div
-id="loginMessage"
-class="message">
-</div>
-
-</div>
-
-
-<!-- ADMIN PANEL -->
-
-<div id="adminPanel">
-
-
-<!-- USER -->
-
+<main id="panel" class="hidden">
 <div class="card">
-
-<div class="user">
-
-✅ Logged in as:
-
-<strong id="adminEmail"></strong>
-
+<div class="small">Logged in as <b id="user"></b></div>
+<button id="logout" class="btn red full">Logout</button>
 </div>
 
-<button
-class="logout"
-id="logoutBtn">
+<div class="card"><h2>📊 Dashboard</h2><div class="grid3">
+<div class="stat"><div id="tp" class="num">0</div><div class="small">Products</div></div>
+<div class="stat"><div id="tc" class="num">0</div><div class="small">Categories</div></div>
+<div class="stat"><div id="to" class="num">0</div><div class="small">Orders</div></div>
+<div class="stat"><div id="po" class="num">0</div><div class="small">Pending</div></div>
+<div class="stat"><div id="sales" class="num">₹0</div><div class="small">Sales</div></div>
+<div class="stat"><div id="mc" class="num">0</div><div class="small">Marketing Opt-ins</div></div>
+</div></div>
 
-🚪 Logout
-
-</button>
-
+<div class="card"><h2>⚙️ Store Settings</h2>
+<div class="small">WhatsApp contact फिलहाल वेबसाइट में configured fallback number से चलता है। आपके मौजूदा Firestore Rules में settings collection की अनुमति नहीं है, इसलिए यहाँ बदलाव सेव नहीं किए जा सकते।</div>
 </div>
 
+<div class="card"><h2>👥 Customer Directory</h2><div class="small">यहाँ केवल वे ग्राहक दिखेंगे जिन्होंने अलग से स्पष्ट marketing consent दिया हो। सामान्य ऑर्डर अपने-आप marketing directory में नहीं जोड़ा जाता।</div><input id="customerSearch" placeholder="Search customer name / phone"><div id="customerList">Loading...</div></div>
 
-<!-- DASHBOARD -->
-
-<div class="card">
-
-<h2>📊 Dashboard</h2>
-
-<div class="dashboard">
-
-
-<div class="stat">
-
-<div
-class="stat-number"
-id="totalProducts">
-0
+<div class="card"><h2>📂 Category Management</h2>
+<div class="grid">
+<div><label>Category name<input id="catName" maxlength="60"></label></div>
+<div><label>Parent (optional)<select id="catParent"><option value="">Main category</option></select></label></div>
+</div>
+<div class="row"><button id="addCat" class="btn green">➕ Add Category</button><button id="refreshCat" class="btn gray">↻ Refresh</button></div>
+<div id="catList"></div>
 </div>
 
-<div class="stat-title">
-Total Products
+<div class="card"><h2>➕ Add / Manage Product</h2>
+<label>Name *<input id="name" maxlength="160"></label>
+<div class="grid">
+<div><label>Category<select id="cat"></select></label></div>
+<div><label>SKU<input id="sku" maxlength="60"></label></div>
+</div>
+<label>Description<textarea id="desc" maxlength="4000"></textarea></label>
+<div class="grid">
+<div><label>Regular/MRP Price *<input id="price" type="number" min="0" step="0.01"></label></div>
+<div><label>Offer Price<input id="offer" type="number" min="0" step="0.01"></label></div>
+</div>
+<div class="grid">
+<div><label>Stock Quantity<input id="qty" type="number" min="0" max="100000" value="1"></label></div>
+<div><label>Color / Variant<input id="variant" maxlength="120"></label></div>
+</div>
+<div class="check"><input id="stock" type="checkbox" checked><label for="stock">🟢 In Stock</label></div>
+<div class="check"><input id="featured" type="checkbox"><label for="featured">⭐ Featured</label></div>
+<div class="check"><input id="newp" type="checkbox"><label for="newp">🆕 New</label></div>
+<label>📷 Product Photos (multiple)<input id="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+<div id="preview" class="thumbs"></div>
+<button id="add" class="btn green full">➕ Add Product</button><div id="mainMsg" class="msg"></div>
 </div>
 
+<div class="card"><h2>🛍️ Products</h2>
+<input id="psearch" placeholder="Search products...">
+<div id="plist">Loading...</div>
 </div>
 
-
-<div class="stat">
-
-<div
-class="stat-number"
-id="inStockProducts">
-0
+<div class="card"><h2>📦 Order History</h2>
+<input id="osearch" placeholder="Search customer/product/phone...">
+<div class="row"><select id="filter"><option value="all">All</option><option>pending</option><option>accepted</option><option>rejected</option><option>completed</option><option>cancelled</option></select><select id="period"><option value="all">All Time</option><option value="today">Today</option><option value="month">This Month</option></select></div>
+<div id="orderMsg" class="msg"></div><div id="olist">Loading...</div>
 </div>
 
-<div class="stat-title">
-In Stock
+<div class="card"><h2>📢 Customer Marketing / Opt-ins</h2>
+<div class="small">Only customers who explicitly opted in for promotional updates are shown here.</div>
+<div class="row"><input id="msearch" placeholder="Search name/phone"><button id="refreshM" class="btn gray">↻</button></div>
+<div id="mlist">Loading...</div>
 </div>
 
+<div class="card"><h2>📈 Reports</h2>
+<div class="grid3">
+<div class="stat"><div id="ro" class="num">0</div><div class="small">Orders</div></div>
+<div class="stat"><div id="rc" class="num">0</div><div class="small">Completed</div></div>
+<div class="stat"><div id="rs" class="num">₹0</div><div class="small">Sales</div></div>
+</div>
+<div id="best"></div>
 </div>
 
-
-<div class="stat">
-
-<div
-class="stat-number"
-id="outStockProducts">
-0
+<div class="card"><h2>🤖 Gemini AI</h2>
+<div class="small">Gemini must be called through a secure backend endpoint. Never put a Gemini secret key in this HTML.</div>
+<label>AI request<textarea id="aiPrompt" placeholder="Example: Write a professional description for this product..."></textarea></label>
+<button id="aiBtn" class="btn blue full">✨ Generate with secure AI endpoint</button>
+<pre id="aiOut" style="white-space:pre-wrap;background:#f6f6f6;padding:10px;border-radius:9px"></pre>
 </div>
 
-<div class="stat-title">
-Out of Stock
+<div class="card danger"><h2>🛡️ Security Status</h2>
+<div class="small">Frontend checks are not the security boundary. Firestore rules must enforce admin-only writes. Cloudinary upload restrictions and Firebase App Check should be enabled for production. Secrets must remain server-side.</div>
+</div>
+</main>
 </div>
 
-</div>
-
-
-<div class="stat">
-
-<div
-class="stat-number"
-id="featuredProducts">
-0
-</div>
-
-<div class="stat-title">
-Featured
-</div>
-
-</div>
-
-
-</div>
-
-</div>
-
-
-<!-- ADD PRODUCT -->
-
-<div class="card">
-
-<h2>➕ Add New Product</h2>
-
-<label>
-Product Name *
-</label>
-
-<input
-id="productName"
-placeholder="Example: Coconut Broom"
->
-
-
-<label>
-Category *
-</label>
-
-<select id="productCategory">
-
-<option value="Broom">
-Broom
-</option>
-
-<option value="Mop">
-Mop
-</option>
-
-<option value="Cleaning">
-Cleaning
-</option>
-
-<option value="Other">
-Other
-</option>
-
-</select>
-
-
-<label>
-Product Code / SKU
-</label>
-
-<input
-id="productSKU"
-placeholder="Example: KB-001"
->
-
-
-<label>
-Description
-</label>
-
-<textarea
-id="productDescription"
-placeholder="Enter product details..."
-></textarea>
-
-
-<label>
-Regular Price (₹) *
-</label>
-
-<input
-type="number"
-id="productPrice"
-min="0"
-placeholder="150"
->
-
-
-<label>
-Offer Price (₹)
-</label>
-
-<input
-type="number"
-id="productOfferPrice"
-min="0"
-placeholder="120"
->
-
-
-<label>
-Stock Quantity
-</label>
-
-<input
-type="number"
-id="productStockQty"
-min="0"
-value="1"
->
-
-
-<div class="check-row">
-
-<input
-type="checkbox"
-id="productStock"
-checked
->
-
-<label for="productStock">
-
-🟢 Product In Stock
-
-</label>
-
-</div>
-
-
-<div class="check-row">
-
-<input
-type="checkbox"
-id="productFeatured"
->
-
-<label for="productFeatured">
-
-⭐ Featured Product
-
-</label>
-
-</div>
-
-
-<div class="check-row">
-
-<input
-type="checkbox"
-id="productIsNew"
->
-
-<label for="productIsNew">
-
-🆕 New Product
-
-</label>
-
-</div>
-
-
-<label>
-
-📷 Product Photos *
-
-</label>
-
-
-<div class="photo-box">
-
-<input
-type="file"
-id="productPhoto"
-accept="image/*"
-multiple
->
-
-
-<div
-id="photoPreviewGrid"
-class="photo-preview-grid">
-</div>
-
-
-<div
-id="photoCount"
-class="photo-count">
-</div>
-
-
-<div
-id="uploadStatus"
-class="upload-status">
-</div>
-
-
-<p class="small">
-
-📱 Mobile Gallery से एक या कई photos चुनें।<br>
-
-☁️ सभी photos Cloudinary पर upload होंगी।<br>
-
-🖼️ एक product में multiple photos save होंगी।
-
-</p>
-
-</div>
-
-
-<button
-id="addProductBtn">
-
-➕ Add Product
-
-</button>
-
-
-<div
-id="message"
-class="message">
-</div>
-
-    </div>
-    <!-- MANAGE PRODUCTS -->
-
-<div class="card">
-
-<h2>📦 Manage Products</h2>
-
-<div class="search-box">
-
-<input
-type="search"
-id="adminSearch"
-placeholder="🔍 Search products..."
->
-
-</div>
-
-<div id="productsList">
-Loading products...
-</div>
-
-</div>
-
-</div>
-
-
-<a
-class="back"
-href="index.html">
-
-← Back to Website
-
-</a>
-
-</div>
-
+<div id="editModal" class="modal"><div class="modalbox">
+<h2>✏️ Edit Product</h2><input type="hidden" id="editId">
+<label>Name<input id="en"></label>
+<label>Category<select id="ecat"></select></label>
+<label>SKU<input id="esku"></label>
+<label>Description<textarea id="edesc"></textarea></label>
+<div class="grid"><div><label>Regular price<input id="eprice" type="number" min="0"></label></div><div><label>Offer price<input id="eoffer" type="number" min="0"></label></div></div>
+<label>Stock quantity<input id="eqty" type="number" min="0"></label>
+<div class="check"><input id="estock" type="checkbox"><label for="estock">In Stock</label></div>
+<div class="check"><input id="efeat" type="checkbox"><label for="efeat">Featured</label></div>
+<div class="check"><input id="enew" type="checkbox"><label for="enew">New</label></div>
+<label>Current photos</label><div id="ephotos" class="thumbs"></div>
+<label>➕ Add new photos<input id="eaddphotos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+<div class="small">Existing photos are kept unless you remove them. You can remove individual existing photos and add new ones.</div>
+<div class="actions"><button id="saveEdit" class="btn green">💾 Save Changes</button><button id="closeEdit" class="btn gray">Close</button></div>
+<div id="editMsg" class="msg"></div>
+</div></div>
 
 <script type="module">
+import { db, auth } from "./firebase.js";
+import { collection,getDocs,addDoc,doc,updateDoc,deleteDoc,onSnapshot,serverTimestamp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+import { signInWithEmailAndPassword,onAuthStateChanged,signOut } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
 
+const ADMIN_UID="nXHIW6ntWCZilxyxoupg9kgATsy2";
+const CLOUD="dzasxahe9", PRESET="shopupload";
+let products=[], orders=[], categories=[], customers=[], ordersUnsubscribe=null;
+const $=id=>document.getElementById(id);
+const money=x=>"₹"+Number(x||0).toLocaleString("en-IN");
+const esc=x=>String(x??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));
+const date=o=>o?.toDate?o.toDate():o?.createdAt?.toDate?o.createdAt.toDate():o?.lastOrderAt?.toDate?o.lastOrderAt.toDate():o?.updatedAt?.toDate?o.updatedAt.toDate():new Date(o?.createdAt||o||0);
+const msg=(el,t,c)=>{el.textContent=t;el.className="msg "+c};
 
-/* =========================================
-   FIREBASE IMPORTS
-========================================= */
-
-import {
-initializeApp
-}
-from
-"https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
-
-
-import {
-getFirestore,
-collection,
-addDoc,
-serverTimestamp,
-getDocs,
-doc,
-updateDoc,
-deleteDoc
-}
-from
-"https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
-
-
-import {
-getAuth,
-signInWithEmailAndPassword,
-onAuthStateChanged,
-signOut
-}
-from
-"https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
-
-
-/* =========================================
-   FIREBASE CONFIG
-========================================= */
-
-const firebaseConfig={
-
-apiKey:
-"AIzaSyBe1Gi-atOr6ugqIIHNs5W_8x6DH0oCY9g",
-
-authDomain:
-"kayraenterprise-8a2ec.firebaseapp.com",
-
-projectId:
-"kayraenterprise-8a2ec",
-
-storageBucket:
-"kayraenterprise-8a2ec.firebasestorage.app",
-
-messagingSenderId:
-"541311529043",
-
-appId:
-"1:541311529043:web:d8e2300b7290e7caa356a6"
-
+$("loginBtn").onclick=async()=>{
+  const email=$("email").value.trim(), pass=$("pass").value;
+  if(!email||!pass)return msg($("loginMsg"),"Email और password भरें","err");
+  try{await signInWithEmailAndPassword(auth,email,pass)}catch(e){console.warn(e.code);msg($("loginMsg"),"❌ Incorrect email or password.","err")}
 };
-
-
-const app=
-initializeApp(
-firebaseConfig
-);
-
-
-const db=
-getFirestore(app);
-
-
-const auth=
-getAuth(app);
-
-
-/* =========================================
-   ADMIN UID
-========================================= */
-
-const ADMIN_UID=
-"nXHIW6ntWCZilxyxoupg9kgATsy2";
-
-
-/* =========================================
-   CLOUDINARY
-========================================= */
-
-const CLOUD_NAME=
-"dzasxahe9";
-
-const UPLOAD_PRESET=
-"shopupload";
-
-
-/* =========================================
-   VARIABLES
-========================================= */
-
-let allProducts=[];
-
-
-/* =========================================
-   ELEMENTS
-========================================= */
-
-const loginPanel=
-document.getElementById(
-"loginPanel"
-);
-
-const adminPanel=
-document.getElementById(
-"adminPanel"
-);
-
-const loginEmail=
-document.getElementById(
-"loginEmail"
-);
-
-const loginPassword=
-document.getElementById(
-"loginPassword"
-);
-
-const loginBtn=
-document.getElementById(
-"loginBtn"
-);
-
-const loginMessage=
-document.getElementById(
-"loginMessage"
-);
-
-const adminEmail=
-document.getElementById(
-"adminEmail"
-);
-
-const logoutBtn=
-document.getElementById(
-"logoutBtn"
-);
-
-const productName=
-document.getElementById(
-"productName"
-);
-
-const productCategory=
-document.getElementById(
-"productCategory"
-);
-
-const productSKU=
-document.getElementById(
-"productSKU"
-);
-
-const productDescription=
-document.getElementById(
-"productDescription"
-);
-
-const productPrice=
-document.getElementById(
-"productPrice"
-);
-
-const productOfferPrice=
-document.getElementById(
-"productOfferPrice"
-);
-
-const productStockQty=
-document.getElementById(
-"productStockQty"
-);
-
-const productStock=
-document.getElementById(
-"productStock"
-);
-
-const productFeatured=
-document.getElementById(
-"productFeatured"
-);
-
-const productIsNew=
-document.getElementById(
-"productIsNew"
-);
-
-const productPhoto=
-document.getElementById(
-"productPhoto"
-);
-
-const photoPreviewGrid=
-document.getElementById(
-"photoPreviewGrid"
-);
-
-const photoCount=
-document.getElementById(
-"photoCount"
-);
-
-const uploadStatus=
-document.getElementById(
-"uploadStatus"
-);
-
-const addProductBtn=
-document.getElementById(
-"addProductBtn"
-);
-
-const message=
-document.getElementById(
-"message"
-);
-
-const productsList=
-document.getElementById(
-"productsList"
-);
-
-const adminSearch=
-document.getElementById(
-"adminSearch"
-);
-
-
-/* =========================================
-   MESSAGES
-========================================= */
-
-function showLogin(
-text,
-type
-){
-
-loginMessage.textContent=
-text;
-
-loginMessage.className=
-"message "+type;
-
-}
-
-
-function showMessage(
-text,
-type
-){
-
-message.textContent=
-text;
-
-message.className=
-"message "+type;
-
-}
-
-
-/* =========================================
-   LOGIN
-========================================= */
-
-loginBtn.onclick=
-async()=>{
-
-const email=
-loginEmail.value.trim();
-
-const password=
-loginPassword.value;
-
-
-if(
-!email||
-!password
-){
-
-showLogin(
-"Email और password डालें.",
-"error"
-);
-
-return;
-
-}
-
-
-loginBtn.disabled=
-true;
-
-loginBtn.textContent=
-"Logging in...";
-
-
-try{
-
-await signInWithEmailAndPassword(
-auth,
-email,
-password
-);
-
-}catch(error){
-
-console.error(error);
-
-showLogin(
-"❌ Email या password गलत है.",
-"error"
-);
-
-loginBtn.disabled=
-false;
-
-loginBtn.textContent=
-"🔐 Login";
-
-}
-
-};
-
-
-/* =========================================
-   AUTH STATE
-========================================= */
-
-onAuthStateChanged(
-auth,
-async(user)=>{
-
-if(!user){
-
-loginPanel.style.display=
-"block";
-
-adminPanel.style.display=
-"none";
-
-return;
-
-}
-
-
-if(
-user.uid!==ADMIN_UID
-){
-
-showLogin(
-"❌ यह Admin account नहीं है.",
-"error"
-);
-
-await signOut(auth);
-
-return;
-
-}
-
-
-loginPanel.style.display=
-"none";
-
-adminPanel.style.display=
-"block";
-
-adminEmail.textContent=
-user.email;
-
-loadProducts();
-
-}
-);
-
-
-/* =========================================
-   LOGOUT
-========================================= */
-
-logoutBtn.onclick=
-async()=>{
-
-try{
-
-await signOut(auth);
-
-}catch(error){
-
-console.error(error);
-
-}
-
-};
-
-
-/* =========================================
-   MULTIPLE PHOTO PREVIEW
-========================================= */
-
-productPhoto.addEventListener(
-"change",
-function(){
-
-const files=
-Array.from(
-productPhoto.files
-);
-
-
-photoPreviewGrid.innerHTML=
-"";
-
-photoCount.textContent=
-"";
-
-uploadStatus.textContent=
-"";
-
-
-if(
-files.length===0
-){
-
-return;
-
-}
-
-
-/* MAX 10 PHOTOS */
-
-if(
-files.length>10
-){
-
-showMessage(
-"❌ एक product में maximum 10 photos चुनें.",
-"error"
-);
-
-productPhoto.value=
-"";
-
-return;
-
-}
-
-
-let validFiles=true;
-
-
-files.forEach(
-(file,index)=>{
-
-if(
-!file.type.startsWith(
-"image/"
-)
-){
-
-validFiles=false;
-
-return;
-
-}
-
-
-if(
-file.size>
-10*1024*1024
-){
-
-validFiles=false;
-
-return;
-
-}
-
-
-const reader=
-new FileReader();
-
-
-reader.onload=
-function(event){
-
-const wrapper=
-document.createElement(
-"div"
-);
-
-wrapper.className=
-"photo-preview-item";
-
-
-wrapper.innerHTML=`
-
-<img
-src="${event.target.result}"
-alt="Photo ${index+1}"
->
-
-<div class="photo-number">
-${index+1}
-</div>
-
-`;
-
-
-photoPreviewGrid.appendChild(
-wrapper
-);
-
-};
-
-
-reader.readAsDataURL(
-file
-);
-
-}
-);
-
-
-if(!validFiles){
-
-showMessage(
-"❌ सभी photos image हों और 10MB से छोटी हों.",
-"error"
-);
-
-productPhoto.value=
-"";
-
-photoPreviewGrid.innerHTML=
-"";
-
-return;
-
-}
-
-
-photoCount.textContent=
-`📷 ${files.length} photo${files.length>1?"s":""} selected`;
-
+$("logout").onclick=()=>signOut(auth);
+
+onAuthStateChanged(auth,async u=>{
+  if(!u){if(ordersUnsubscribe){ordersUnsubscribe();ordersUnsubscribe=null;}$("login").classList.remove("hidden");$("panel").classList.add("hidden");return}
+  if(u.uid!==ADMIN_UID){await signOut(auth);msg($("loginMsg"),"❌ Admin access denied.","err");return}
+  $("login").classList.add("hidden");$("panel").classList.remove("hidden");$("user").textContent=u.email||"Admin";
+  await Promise.all([
+    loadProducts().catch(e=>msg($("mainMsg"),"Products could not be loaded: "+e.message,"err")),
+    loadCategories().catch(e=>msg($("mainMsg"),"Categories could not be loaded: "+e.message,"err")),
+    loadCustomers().catch(e=>console.warn("Customer directory unavailable:",e))
+  ]);
+  subscribeOrders();
 });
 
-
-/* =========================================
-   CLOUDINARY UPLOAD
-========================================= */
-
-async function uploadToCloudinary(
-file
-){
-
-const url=
-`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`;
-
-
-const formData=
-new FormData();
-
-
-formData.append(
-"file",
-file
-);
-
-formData.append(
-"upload_preset",
-UPLOAD_PRESET
-);
-
-
-const response=
-await fetch(
-url,
-{
-method:"POST",
-body:formData
-}
-);
-
-
-if(!response.ok){
-
-const errorText=
-await response.text();
-
-console.error(
-"Cloudinary error:",
-errorText
-);
-
-throw new Error(
-"Cloudinary upload failed"
-);
-
+async function cloudUpload(file){
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw Error("Only JPG, PNG and WebP allowed");
+  if(file.size>5*1024*1024)throw Error("Image must be 5MB or smaller");
+  const fd=new FormData();fd.append("file",file);fd.append("upload_preset",PRESET);
+  const r=await fetch(`https://api.cloudinary.com/v1_1/${CLOUD}/image/upload`,{method:"POST",body:fd});
+  if(!r.ok)throw Error("Image upload failed");
+  const j=await r.json();if(!j.secure_url)throw Error("Cloudinary returned no URL");return j.secure_url;
 }
 
-
-const data=
-await response.json();
-
-
-if(!data.secure_url){
-
-throw new Error(
-"Cloudinary URL नहीं मिली"
-);
-
+async function loadProducts(){const s=await getDocs(collection(db,"products"));products=s.docs.map(d=>({id:d.id,...d.data()}));$("tp").textContent=products.length;renderProducts()}
+function subscribeOrders(){
+  if(ordersUnsubscribe)ordersUnsubscribe();
+  ordersUnsubscribe=onSnapshot(collection(db,"orders"),s=>{orders=s.docs.map(d=>({id:d.id,...d.data()}));$("to").textContent=orders.length;renderOrders();report()},e=>msg($("orderMsg"),"Order updates unavailable: "+e.message,"err"));
 }
+async function loadCategories(){const s=await getDocs(collection(db,"categories"));categories=s.docs.map(d=>({id:d.id,...d.data()}));renderCategories();fillCategorySelects();$("tc").textContent=categories.length}
+async function loadCustomers(){const s=await getDocs(collection(db,"customers"));customers=s.docs.map(d=>({id:d.id,...d.data()}));$("mc").textContent=customers.filter(x=>x.marketingConsent===true).length;renderMarketing();renderCustomers()}
 
-
-return data.secure_url;
-
+function fillCategorySelects(){
+  const mains=categories.filter(c=>!c.parentId);
+  $("catParent").innerHTML='<option value="">Main category</option>'+mains.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
+  const opts=categories.map(c=>`<option value="${esc(c.id)}">${esc(c.parentId?"↳ ":"")}${esc(c.name)}</option>`).join("");
+  $("cat").innerHTML=opts||'<option value="">Create a category first</option>';
+  $("ecat").innerHTML=opts;
 }
-
-
-/* =========================================
-   ADD PRODUCT
-========================================= */
-
-addProductBtn.onclick=
-async()=>{
-
-const name=
-productName.value.trim();
-
-const category=
-productCategory.value;
-
-const sku=
-productSKU.value.trim();
-
-const description=
-productDescription.value.trim();
-
-const price=
-Number(
-productPrice.value
-);
-
-const offerPrice=
-Number(
-productOfferPrice.value
-);
-
-const stockQty=
-Number(
-productStockQty.value
-);
-
-const stock=
-productStock.checked;
-
-const featured=
-productFeatured.checked;
-
-const isNew=
-productIsNew.checked;
-
-const files=
-Array.from(
-productPhoto.files
-);
-
-
-/* VALIDATION */
-
-if(!name){
-
-showMessage(
-"Product name डालें.",
-"error"
-);
-
-return;
-
-}
-
-
-if(
-!price||
-price<0
-){
-
-showMessage(
-"Regular price सही डालें.",
-"error"
-);
-
-return;
-
-}
-
-
-if(
-offerPrice&&
-offerPrice>price
-){
-
-showMessage(
-"Offer price regular price से ज्यादा नहीं हो सकता.",
-"error"
-);
-
-return;
-
-}
-
-
-if(
-stockQty<0
-){
-
-showMessage(
-"Stock quantity सही डालें.",
-"error"
-);
-
-return;
-
-}
-
-
-if(
-!files.length
-){
-
-showMessage(
-"📷 कम से कम एक Product photo select करें.",
-"error"
-);
-
-return;
-
-}
-
-
-addProductBtn.disabled=
-true;
-
-addProductBtn.textContent=
-"Uploading Photos...";
-
-
-try{
-
-const images=[];
-
-
-/* UPLOAD ALL PHOTOS */
-
-for(
-let i=0;
-i<files.length;
-i++
-){
-
-uploadStatus.textContent=
-`⏳ Photo ${i+1} / ${files.length} Cloudinary पर upload हो रही है...`;
-
-
-const image=
-await uploadToCloudinary(
-files[i]
-);
-
-
-images.push(
-image
-);
-
-}
-
-
-uploadStatus.textContent=
-`✅ सभी ${images.length} photos uploaded successfully.`;
-
-addProductBtn.textContent=
-"Saving Product...";
-
-
-/* FIREBASE SAVE */
-
-await addDoc(
-collection(
-db,
-"products"
-),
-{
-
-name:name,
-
-category:category,
-
-sku:sku,
-
-description:description,
-
-price:price,
-
-offerPrice:
-offerPrice||0,
-
-stockQty:
-stockQty,
-
-stock:stock,
-
-featured:featured,
-
-isNew:isNew,
-
-image:
-images[0],
-
-images:
-images,
-
-createdAt:
-serverTimestamp(),
-
-updatedAt:
-serverTimestamp()
-
-}
-);
-
-
-showMessage(
-`✅ Product successfully added with ${images.length} photo${images.length>1?"s":""}!`,
-"success"
-);
-
-
-clearForm();
-
-loadProducts();
-
-
-}catch(error){
-
-console.error(
-"ADD PRODUCT ERROR:",
-error
-);
-
-showMessage(
-"❌ Product save नहीं हुआ.",
-"error"
-);
-
-uploadStatus.textContent=
-"❌ Photo upload/save failed.";
-
-}
-
-
-addProductBtn.disabled=
-false;
-
-addProductBtn.textContent=
-"➕ Add Product";
-
+$("addCat").onclick=async()=>{
+  const name=$("catName").value.trim(), parentId=$("catParent").value;
+  if(!name)return alert("Category name required");
+  if(categories.some(c=>c.name.toLowerCase()===name.toLowerCase()&&String(c.parentId||"")===String(parentId||"")))return alert("Category already exists");
+  await addDoc(collection(db,"categories"),{name,parentId:parentId||"",active:true,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+  $("catName").value="";await loadCategories();
 };
+$("refreshCat").onclick=loadCategories;
 
-
-/* =========================================
-   CLEAR FORM
-========================================= */
-
-function clearForm(){
-
-productName.value=
-"";
-
-productSKU.value=
-"";
-
-productDescription.value=
-"";
-
-productPrice.value=
-"";
-
-productOfferPrice.value=
-"";
-
-productStockQty.value=
-"1";
-
-productStock.checked=
-true;
-
-productFeatured.checked=
-false;
-
-productIsNew.checked=
-false;
-
-productPhoto.value=
-"";
-
-photoPreviewGrid.innerHTML=
-"";
-
-photoCount.textContent=
-"";
-
-uploadStatus.textContent=
-"";
-
+function renderCategories(){
+  $("catList").innerHTML=categories.length?categories.map(c=>{
+    const count=products.filter(p=>p.categoryId===c.id||p.category===c.id||p.category===c.name).length;
+    return `<div class="item"><b>${esc(c.name)}</b> <span class="pill">${count} products</span><span class="pill">${c.active===false?"Hidden":"Active"}</span><div class="actions"><button class="btn gray" data-ca="${c.id}">${c.active===false?"Show":"Hide"} customer</button><button class="btn red" data-cd="${c.id}">Delete</button></div></div>`
+  }).join(""):"<div class='small'>No categories yet.</div>";
+  document.querySelectorAll("[data-ca]").forEach(b=>b.onclick=async()=>{let c=categories.find(x=>x.id===b.dataset.ca);await updateDoc(doc(db,"categories",c.id),{active:c.active===false,updatedAt:serverTimestamp()});await loadCategories()});
+  document.querySelectorAll("[data-cd]").forEach(b=>b.onclick=async()=>{if(confirm("Delete category?")){await deleteDoc(doc(db,"categories",b.dataset.cd));await loadCategories()}});
 }
 
+$("photos").onchange=()=>previewFiles($("photos").files,$("preview"));
+function previewFiles(files,el){el.innerHTML="";[...files].slice(0,10).forEach(f=>{const u=URL.createObjectURL(f);el.insertAdjacentHTML("beforeend",`<img class="thumb" src="${u}">`)})}
 
-/* =========================================
-   LOAD PRODUCTS
-========================================= */
-
-async function loadProducts(){
-
-productsList.innerHTML=
-"Loading products...";
-
-
-try{
-
-const snapshot=
-await getDocs(
-collection(
-db,
-"products"
-)
-);
-
-
-allProducts=[];
-
-
-snapshot.forEach(
-(item)=>{
-
-allProducts.push({
-
-id:item.id,
-
-...item.data()
-
-});
-
-}
-);
-
-
-updateDashboard();
-
-renderProducts();
-
-
-}catch(error){
-
-console.error(
-"LOAD PRODUCTS ERROR:",
-error
-);
-
-
-productsList.innerHTML=
-"<div class='empty'>❌ Products load नहीं हुए.</div>";
-
-}
-
-}
-
-
-/* =========================================
-   DASHBOARD
-========================================= */
-
-function updateDashboard(){
-
-const total=
-allProducts.length;
-
-const inStock=
-allProducts.filter(
-p=>p.stock===true
-).length;
-
-const outStock=
-total-inStock;
-
-const featured=
-allProducts.filter(
-p=>p.featured===true
-).length;
-
-
-document.getElementById(
-"totalProducts"
-).textContent=
-total;
-
-document.getElementById(
-"inStockProducts"
-).textContent=
-inStock;
-
-document.getElementById(
-"outStockProducts"
-).textContent=
-outStock;
-
-document.getElementById(
-"featuredProducts"
-).textContent=
-featured;
-
-}
-
-
-/* =========================================
-   SEARCH
-========================================= */
-
-adminSearch.addEventListener(
-"input",
-renderProducts
-    
-);
-    /* =========================================
-   RENDER PRODUCTS
-========================================= */
+$("add").onclick=async()=>{
+  const name=$("name").value.trim(), price=Number($("price").value);
+  if(!name||!Number.isFinite(price)||price<0)return msg($("mainMsg"),"Name और valid price जरूरी है","err");
+  $("add").disabled=true;
+  try{
+    const imgs=[];for(const f of $("photos").files)imgs.push(await cloudUpload(f));
+    const c=categories.find(x=>x.id===$("cat").value);
+    await addDoc(collection(db,"products"),{
+      name,categoryId:c?.id||"",category:c?.name||"",sku:$("sku").value.trim(),
+      description:$("desc").value.trim(),price,offerPrice:Number($("offer").value||0),
+      stockQty:Number($("qty").value||0),stock:$("stock").checked,featured:$("featured").checked,
+      isNew:$("newp").checked,variant:$("variant").value.trim(),image:imgs[0]||"",images:imgs,
+      createdAt:serverTimestamp(),updatedAt:serverTimestamp()
+    });
+    msg($("mainMsg"),"✅ Product added","ok");
+    ["name","sku","desc","price","offer","variant"].forEach(id=>$(id).value="");$("photos").value="";$("preview").innerHTML="";
+    await loadProducts();
+  }catch(e){msg($("mainMsg"),"❌ "+e.message,"err")}finally{$("add").disabled=false}
+};
 
 function renderProducts(){
-
-const search =
-adminSearch.value
-.trim()
-.toLowerCase();
-
-
-const filtered =
-allProducts.filter(
-product => {
-
-const name =
-String(
-product.name ||
-product.Name ||
-""
-).toLowerCase();
-
-
-const sku =
-String(
-product.sku ||
-""
-).toLowerCase();
-
-
-return(
-name.includes(search) ||
-sku.includes(search)
-);
-
+  const q=$("psearch").value.toLowerCase();
+  const arr=products.filter(p=>String(p.name||"").toLowerCase().includes(q));
+  $("plist").innerHTML=arr.length?arr.map(p=>{
+    const imgs=p.images?.filter(Boolean)||(p.image?[p.image]:[]),pr=Number(p.price||0),of=Number(p.offerPrice||0);
+    return `<div class="item">${imgs[0]?`<img src="${esc(imgs[0])}" alt="">`:""}<b>${esc(p.name)}</b><div class="small">${esc(p.category||"")} · ${esc(p.sku||"")}</div><div><b>${money(of>0&&of<pr?of:pr)}</b> ${of>0&&of<pr?`<s>${money(pr)}</s>`:""}</div><div class="thumbs">${imgs.slice(0,6).map(u=>`<img class="thumb" src="${esc(u)}">`).join("")}</div><div class="actions"><button class="btn green" data-edit="${p.id}">✏️ Edit</button><button class="btn red" data-del="${p.id}">🗑️ Delete</button></div></div>`
+  }).join(""):"<div class='small'>No products.</div>";
+  document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openEdit(b.dataset.edit));
+  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(confirm("Delete product?")){await deleteDoc(doc(db,"products",b.dataset.del));await loadProducts()}});
 }
-);
+$("psearch").oninput=renderProducts;
 
-
-productsList.innerHTML =
-"";
-
-
-if(!filtered.length){
-
-productsList.innerHTML =
-"<div class='empty'>No products found.</div>";
-
-return;
-
+let editImages=[];
+function openEdit(id){
+  const p=products.find(x=>x.id===id);if(!p)return;
+  $("editId").value=id;$("en").value=p.name||"";$("ecat").value=p.categoryId||p.category||"";$("esku").value=p.sku||"";$("edesc").value=p.description||"";
+  $("eprice").value=p.price||0;$("eoffer").value=p.offerPrice||0;$("eqty").value=p.stockQty||0;
+  $("estock").checked=p.stock!==false;$("efeat").checked=!!p.featured;$("enew").checked=!!p.isNew;
+  editImages=(p.images?.filter(Boolean)||(p.image?[p.image]:[])).map(url=>({url,remove:false}));
+  renderEditImages();$("editModal").style.display="flex";
 }
+function renderEditImages(){
+  $("ephotos").innerHTML=editImages.length?editImages.map((x,i)=>`<div style="position:relative"><img class="thumb" src="${esc(x.url)}" style="${x.remove?"opacity:.35":""}"><button type="button" class="btn red" data-rem="${i}" style="padding:4px 7px">✕</button></div>`).join(""):"<div class='small'>No photos</div>";
+  document.querySelectorAll("[data-rem]").forEach(b=>b.onclick=()=>{editImages.splice(Number(b.dataset.rem),1);renderEditImages()});
+}
+$("eaddphotos").onchange=async()=>{
+  try{for(const f of $("eaddphotos").files){const url=await cloudUpload(f);editImages.push({url});}renderEditImages()}catch(e){msg($("editMsg"),"❌ "+e.message,"err")}
+};
+$("closeEdit").onclick=()=>{$("editModal").style.display="none"};
+$("saveEdit").onclick=async()=>{
+  const id=$("editId").value,p=products.find(x=>x.id===id);if(!p)return;
+  const c=categories.find(x=>x.id===$("ecat").value);
+  try{
+    const imgs=editImages.map(x=>x.url).filter(Boolean);
+    await updateDoc(doc(db,"products",id),{
+      name:$("en").value.trim(),categoryId:c?.id||"",category:c?.name||"",sku:$("esku").value.trim(),
+      description:$("edesc").value.trim(),price:Number($("eprice").value||0),offerPrice:Number($("eoffer").value||0),
+      stockQty:Number($("eqty").value||0),stock:$("estock").checked,featured:$("efeat").checked,isNew:$("enew").checked,
+      image:imgs[0]||"",images:imgs,updatedAt:serverTimestamp()
+    });
+    msg($("editMsg"),"✅ Product updated","ok");await loadProducts();setTimeout(()=>$("editModal").style.display="none",400);
+  }catch(e){msg($("editMsg"),"❌ "+e.message,"err")}
+};
 
+function renderOrders(){
+  const q=$("osearch").value.toLowerCase(),st=$("filter").value,per=$("period").value,now=new Date();
+  const arr=orders.filter(o=>{const text=JSON.stringify(o).toLowerCase(),d=date(o);if(q&&!text.includes(q))return false;if(st!="all"&&String(o.status||"pending").toLowerCase()!=st)return false;if(per==="today"&&d.toDateString()!=now.toDateString())return false;if(per==="month"&&(d.getMonth()!=now.getMonth()||d.getFullYear()!=now.getFullYear()))return false;return true}).sort((a,b)=>date(b)-date(a));
+  $("olist").innerHTML=arr.length?arr.map(o=>{const st=String(o.status||"pending"),total=o.total||o.amount||o.price||0,phone=String(o.phone||o.mobile||"").replace(/\D/g,"");const itemLines=Array.isArray(o.items)?o.items.map(x=>`${esc(x.productName||x.product||"Product")} × ${Number(x.quantity||1)}`).join("<br>"):`${esc(o.productName||o.product||"Product")} × ${o.quantity||1}`;return `<div class="item"><b>${esc(o.customerName||o.name||"Customer")}</b> <span class="pill">${esc(st)}</span><div>${itemLines}</div><div class="small">${esc(o.phone||o.mobile||"")} · ${date(o).toLocaleString("en-IN")}</div>${o.address?`<div class="small">${esc(o.address)}</div>`:""}<b>${money(total)}</b><div class="actions">${st==="pending"?`<button class="btn green" data-accept="${o.id}">Accept</button><button class="btn red" data-reject="${o.id}">Reject</button>`:""}${st==="accepted"?`<button class="btn green" data-com="${o.id}">Mark completed</button>`:""}${phone?`<a class="btn blue" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${phone}">WhatsApp</a>`:""}</div></div>`}).join(""):"<div class='small'>No orders.</div>";
+  document.querySelectorAll("[data-accept]").forEach(b=>b.onclick=()=>setOrder(b.dataset.accept,"accepted"));document.querySelectorAll("[data-reject]").forEach(b=>b.onclick=()=>setOrder(b.dataset.reject,"rejected"));document.querySelectorAll("[data-com]").forEach(b=>b.onclick=()=>setOrder(b.dataset.com,"completed"));
+}
+async function setOrder(id,status){await updateDoc(doc(db,"orders",id),{status,updatedAt:serverTimestamp()})}
+function renderCustomers(){const q=$("customerSearch").value.toLowerCase();const arr=customers.filter(c=>!q||JSON.stringify(c).toLowerCase().includes(q)).sort((a,b)=>date(b.lastOrderAt||b.updatedAt)-date(a.lastOrderAt||a.updatedAt));$("customerList").innerHTML=arr.length?arr.map(c=>`<div class="item"><b>${esc(c.name||"Customer")}</b><div>${esc(c.phone||c.whatsapp||"")}</div>${c.address?`<div class="small">${esc(c.address)}</div>`:""}<div class="small">${c.marketingConsent===true?"Promotional updates opted in":"Order contact only"}</div></div>`).join(""):"<div class='small'>No customers found.</div>"}
+$("customerSearch").oninput=renderCustomers;
+$("osearch").oninput=renderOrders;$("filter").onchange=renderOrders;$("period").onchange=renderOrders;
 
-filtered.forEach(
-product => {
-
-const div =
-document.createElement(
-"div"
-);
-
-div.className =
-"product";
-
-
-const name =
-product.name ||
-product.Name ||
-"Product";
-
-
-const category =
-product.category ||
-"Other";
-
-
-const price =
-Number(
-product.price ||
-0
-);
-
-
-const offerPrice =
-Number(
-product.offerPrice ||
-0
-);
-
-
-const image =
-product.image ||
-"";
-
-
-const stock =
-product.stock === true;
-
-
-const qty =
-Number(
-product.stockQty ||
-0
-);
-
-
-const featured =
-product.featured === true;
-
-
-const isNew =
-product.isNew === true;
-
-
-const images =
-Array.isArray(
-product.images
-)
-?
-product.images
-:
-image
-?
-[image]
-:
-[];
-
-
-div.innerHTML = `
-
-${
-image
-?
-`
-<img
-class="product-image"
-src="${escapeHTML(image)}"
-alt="${escapeHTML(name)}"
->
-`
-:
-""
+function report(){
+  const completed=orders.filter(o=>o.status==="completed"),sales=completed.reduce((s,o)=>s+Number(o.total||o.amount||o.price||0),0);
+  $("po").textContent=orders.filter(o=>String(o.status||"pending")==="pending").length;$("sales").textContent=money(sales);
+  $("ro").textContent=orders.length;$("rc").textContent=completed.length;$("rs").textContent=money(sales);
+  const m={};completed.forEach(o=>{const n=o.productName||o.product||"Product";m[n]=(m[n]||0)+Number(o.quantity||1)});
+  $("best").innerHTML=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,10).map((x,i)=>`<div class="item">${i+1}. <b>${esc(x[0])}</b> — ${x[1]} sold</div>`).join("");
 }
 
-
-<h3>
-${escapeHTML(name)}
-</h3>
-
-
-<div class="badges">
-
-<span class="badge">
-${escapeHTML(category)}
-</span>
-
-
-${
-featured
-?
-`
-<span class="badge">
-⭐ Featured
-</span>
-`
-:
-""
+function renderMarketing(){
+  const q=$("msearch").value.toLowerCase();
+  const arr=customers.filter(c=>c.marketingConsent===true&&(!q||JSON.stringify(c).toLowerCase().includes(q)));
+  $("mlist").innerHTML=arr.length?arr.map(c=>`<div class="item"><b>${esc(c.name||"Customer")}</b><div>${esc(c.phone||c.whatsapp||"")}</div><div class="small">Consent: ${date(c.consentAt).toLocaleString("en-IN")}</div><button class="btn red full" data-opt="${c.id}">Remove marketing consent</button></div>`).join(""):"<div class='small'>No opted-in customers.</div>";
+  document.querySelectorAll("[data-opt]").forEach(b=>b.onclick=async()=>{await updateDoc(doc(db,"customers",b.dataset.opt),{marketingConsent:false,updatedAt:serverTimestamp()});await loadCustomers()});
 }
-
-
-${
-isNew
-?
-`
-<span class="badge">
-🆕 New
-</span>
-`
-:
-""
-}
-
-
-${
-images.length > 1
-?
-`
-<span class="badge">
-📷 ${images.length} Photos
-</span>
-`
-:
-""
-}
-
-</div>
-
-
-<div class="product-meta">
-
-SKU:
-${escapeHTML(
-product.sku ||
-"Not set"
-)}
-
-<br>
-
-Stock:
-${
-stock
-?
-"🟢 In Stock"
-:
-"🔴 Out of Stock"
-}
-
-<br>
-
-Quantity:
-${qty}
-
-</div>
-
-
-<div class="price">
-
-${
-offerPrice > 0 &&
-offerPrice < price
-
-?
-
-`
-₹${offerPrice}
-
-<span class="old-price">
-₹${price}
-</span>
-`
-
-:
-
-`₹${price}`
-
-}
-
-</div>
-
-
-<div class="actions">
-
-<button class="edit">
-✏️ Edit
-</button>
-
-<button class="delete">
-🗑️ Delete
-</button>
-
-</div>
-
-
-<button class="stock">
-
-${
-stock
-?
-"📦 Mark Out of Stock"
-:
-"📦 Mark In Stock"
-}
-
-</button>
-
-`;
-
-
-/* EDIT */
-
-div.querySelector(
-".edit"
-).onclick =
-() =>
-editProduct(
-product.id,
-product
-);
-
-
-/* DELETE */
-
-div.querySelector(
-".delete"
-).onclick =
-() =>
-deleteProduct(
-product.id,
-name
-);
-
-
-/* STOCK */
-
-div.querySelector(
-".stock"
-).onclick =
-() =>
-toggleStock(
-product.id,
-stock
-);
-
-
-productsList.appendChild(
-div
-);
-
-}
-);
-
-}
-
-
-/* =========================================
-   EDIT PRODUCT
-========================================= */
-
-async function editProduct(
-id,
-data
-){
-
-const oldName =
-data.name ||
-data.Name ||
-"";
-
-
-const oldPrice =
-Number(
-data.price ||
-0
-);
-
-
-const oldOffer =
-Number(
-data.offerPrice ||
-0
-);
-
-
-const oldCategory =
-data.category ||
-"Other";
-
-
-const oldSKU =
-data.sku ||
-"";
-
-
-const oldDescription =
-data.description ||
-"";
-
-
-const oldQty =
-Number(
-data.stockQty ||
-0
-);
-
-
-const oldFeatured =
-data.featured === true;
-
-
-const oldNew =
-data.isNew === true;
-
-
-const newName =
-prompt(
-"Product Name:",
-oldName
-);
-
-if(newName === null)
-return;
-
-
-const newPrice =
-prompt(
-"Regular Price:",
-oldPrice
-);
-
-if(newPrice === null)
-return;
-
-
-const newOffer =
-prompt(
-"Offer Price (0 = none):",
-oldOffer
-);
-
-if(newOffer === null)
-return;
-
-
-const newCategory =
-prompt(
-"Category:",
-oldCategory
-);
-
-if(newCategory === null)
-return;
-
-
-const newSKU =
-prompt(
-"SKU:",
-oldSKU
-);
-
-if(newSKU === null)
-return;
-
-
-const newDescription =
-prompt(
-"Description:",
-oldDescription
-);
-
-if(newDescription === null)
-return;
-
-
-const newQty =
-prompt(
-"Stock Quantity:",
-oldQty
-);
-
-if(newQty === null)
-return;
-
-
-const newFeatured =
-confirm(
-"Featured Product?\n\nOK = Yes\nCancel = No"
-);
-
-
-const newIsNew =
-confirm(
-"New Product?\n\nOK = Yes\nCancel = No"
-);
-
-
-try{
-
-await updateDoc(
-doc(
-db,
-"products",
-id
-),
-{
-
-name:
-newName.trim(),
-
-price:
-Number(newPrice),
-
-offerPrice:
-Number(newOffer),
-
-category:
-newCategory.trim(),
-
-sku:
-newSKU.trim(),
-
-description:
-newDescription.trim(),
-
-stockQty:
-Number(newQty),
-
-featured:
-newFeatured,
-
-isNew:
-newIsNew,
-
-updatedAt:
-serverTimestamp()
-
-}
-);
-
-
-alert(
-"✅ Product updated successfully!"
-);
-
-
-loadProducts();
-
-
-}catch(error){
-
-console.error(
-"EDIT ERROR:",
-error
-);
-
-
-alert(
-"❌ Product update नहीं हुआ."
-);
-
-}
-
-}
-
-
-/* =========================================
-   DELETE PRODUCT
-========================================= */
-
-async function deleteProduct(
-id,
-name
-){
-
-const confirmDelete =
-confirm(
-`क्या आप "${name}" को delete करना चाहते हैं?`
-);
-
-
-if(!confirmDelete)
-return;
-
-
-try{
-
-await deleteDoc(
-doc(
-db,
-"products",
-id
-)
-);
-
-
-alert(
-"✅ Product deleted!"
-);
-
-
-loadProducts();
-
-
-}catch(error){
-
-console.error(
-"DELETE ERROR:",
-error
-);
-
-
-alert(
-"❌ Product delete नहीं हुआ."
-);
-
-}
-
-}
-
-
-/* =========================================
-   STOCK TOGGLE
-========================================= */
-
-async function toggleStock(
-id,
-currentStock
-){
-
-try{
-
-await updateDoc(
-doc(
-db,
-"products",
-id
-),
-{
-
-stock:
-!currentStock,
-
-updatedAt:
-serverTimestamp()
-
-}
-);
-
-
-loadProducts();
-
-
-}catch(error){
-
-console.error(
-"STOCK ERROR:",
-error
-);
-
-
-alert(
-"❌ Stock update नहीं हुआ."
-);
-
-}
-
-}
-
-
-/* =========================================
-   SECURITY
-========================================= */
-
-function escapeHTML(text){
-
-return String(text)
-
-.replaceAll(
-"&",
-"&amp;"
-)
-
-.replaceAll(
-"<",
-"&lt;"
-)
-
-.replaceAll(
-">",
-"&gt;"
-)
-
-.replaceAll(
-'"',
-"&quot;"
-)
-
-.replaceAll(
-"'",
-"&#039;"
-);
-
-}
-
-
-/* =========================================
-   END
-========================================= */
-
+$("msearch").oninput=renderMarketing;$("refreshM").onclick=loadCustomers;
+
+$("aiBtn").onclick=async()=>{
+  const prompt=$("aiPrompt").value.trim();if(!prompt)return;
+  $("aiBtn").disabled=true;$("aiOut").textContent="Generating...";
+  try{
+    const r=await fetch("/api/gemini",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt})});
+    if(!r.ok)throw Error("Secure AI endpoint is not configured yet.");
+    const j=await r.json();$("aiOut").textContent=j.text||"No response";
+  }catch(e){$("aiOut").textContent="⚠️ "+e.message+"\n\nGemini is intentionally not called directly from this browser because an API secret must remain server-side."}
+  finally{$("aiBtn").disabled=false}
+};
 </script>
-
 </body>
-
 </html>

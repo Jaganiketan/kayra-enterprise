@@ -1,0 +1,9 @@
+KAYRA ENTERPRISE V2 — CHANGELOG
+
+1. नया mobile-responsive storefront, product search/filter/sort, product details, cart और checkout.
+2. Existing Firebase project kayraenterprise-8a2ec reuse किया गया है; नया project नहीं बनाया।
+3. Admin V4 में Firebase Auth + Admin UID check, product/category management, customer directory, WhatsApp setting और live order updates.
+4. पुराने Admin V3 Final को admin-v3-base.html के रूप में backup reference रखा गया है।
+5. Storefront optional categories/settings read failure पर भी product catalogue load करने की कोशिश करता है।
+6. Existing Firestore Rules को इस package से replace नहीं किया गया; rules example केवल review के लिए है।
+7. Live Firebase/Cloudinary/WhatsApp testing अभी बाकी है; इसलिए इसे production-ready/live verified नहीं कहा जा रहा।
