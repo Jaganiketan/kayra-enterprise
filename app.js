@@ -1,10 +1,13 @@
 import { db } from './firebase.js';
-import { collection, getDocs, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js';
+import { collection, getDocs, addDoc, getDoc, setDoc, doc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js';
 
 const $ = id => document.getElementById(id);
 const money = n => '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const FALLBACK_WHATSAPP = '918673822563';
+function makeTrackingCode(){const bytes=new Uint8Array(8);crypto.getRandomValues(bytes);return Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();}
+async function lookupTracking(){const code=$('trackingCode').value.trim().toUpperCase();const out=$('trackingResult');out.innerHTML='';if(!/^[A-F0-9]{16}$/.test(code)){out.textContent='Please enter the 16-character tracking code.';return;}out.textContent='Looking up order…';try{const snap=await getDoc(doc(db,'publicOrderTracking',code));if(!snap.exists()){out.textContent='Tracking code not found. Please check the code.';return;}const t=snap.data(),labels={pending:'Order received — Pending',accepted:'Order accepted',processing:'Preparing your order',shipped:'Order shipped',delivered:'Order delivered',cancelled:'Order cancelled',rejected:'Order rejected'};out.innerHTML='<b>'+esc(labels[t.status]||t.status)+'</b><p>Order ID: '+esc(t.orderId||'')+'</p><p>'+esc((t.items||[]).join(', '))+'</p><p>Total: '+money(t.total)+'</p><small>Last updated: '+(t.updatedAt?.toDate?t.updatedAt.toDate().toLocaleString('en-IN'):'Recently')+'</small>';}catch(e){console.error(e);out.textContent='Tracking is temporarily unavailable. Please contact Kayra Enterprise.';}}
+
 let products = [], categories = [], settings = { whatsappNumber: FALLBACK_WHATSAPP }, activeCategory = 'all';
 let cart = [];
 try { const saved = JSON.parse(sessionStorage.getItem('kayra_cart_v2') || '[]'); cart = Array.isArray(saved) ? saved.filter(x => x && typeof x.id === 'string' && Number.isInteger(x.qty) && x.qty > 0) : []; } catch { cart = []; }
@@ -87,14 +90,14 @@ $('checkoutForm').onsubmit=async e=>{
   if(orderQuantity>100){$('checkoutMessage').textContent='One order can contain a maximum of 100 pieces. Please reduce the quantity.';return;}
   const total=lines.reduce((s,x)=>s+x.lineTotal,0),btn=$('placeOrder');btn.disabled=true;btn.innerHTML='Submitting…';$('checkoutMessage').textContent='';
   try{
-    const order={customerName:name,name,phone,mobile:phone,address,note,items:lines,productName:lines.length===1?lines[0].productName:`${lines.length} products`,product:lines.length===1?lines[0].productName:'Multiple products',quantity:orderQuantity,total,amount:total,price:total,status:'pending',source:'website_v2',createdAt:serverTimestamp(),updatedAt:serverTimestamp()};
-    const orderRef=await addDoc(collection(db,'orders'),order);
+    const trackingCode=makeTrackingCode();const order={trackingCode,customerName:name,name,phone,mobile:phone,address,note,items:lines,productName:lines.length===1?lines[0].productName:`${lines.length} products`,product:lines.length===1?lines[0].productName:'Multiple products',quantity:orderQuantity,total,amount:total,price:total,status:'pending',source:'website_v2',createdAt:serverTimestamp(),updatedAt:serverTimestamp()};
+    const orderRef=await addDoc(collection(db,'orders'),order);await setDoc(doc(db,'publicOrderTracking',trackingCode),{orderId:orderRef.id,status:'pending',items:lines.map(x=>x.productName+' x '+x.quantity),total,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
     // Do not create a marketing/customer record without explicit consent. Existing rules require website_popup + marketingConsent:true.
     cart=[];saveCart();formEl.reset();$('checkoutModal').classList.remove('open');toast(`Order ${orderRef.id.slice(-6).toUpperCase()} placed successfully.`);
-    const msg=`New website order ${orderRef.id}\nCustomer: ${name}\nMobile: ${phone}\nTotal: ${money(total)}\nItems:\n${lines.map(x=>`${x.productName} x ${x.quantity} — ${money(x.lineTotal)}`).join('\n')}\nAddress: ${address}\nNote: ${note||'None'}`;
+    const msg=`New website order ${orderRef.id}\nTracking code: ${trackingCode}\nCustomer: ${name}\nMobile: ${phone}\nTotal: ${money(total)}\nItems:\n${lines.map(x=>`${x.productName} x ${x.quantity} — ${money(x.lineTotal)}`).join('\n')}\nAddress: ${address}\nNote: ${note||'None'}`;
     // Manual WhatsApp handoff is intentionally used in the free-first version; no message is auto-sent.
-    window.location.href=whatsappUrl(msg);
+    $('checkoutMessage').textContent=`Order placed! Your tracking code is ${trackingCode}. Save this code to check your order status below.`;window.location.href=whatsappUrl(msg);
   }catch(err){console.error(err);$('checkoutMessage').textContent='Order could not be submitted. Please contact us on WhatsApp.';}
   finally{btn.disabled=false;btn.innerHTML='Place order <span>→</span>';}
 };
-loadStore();
+$('trackOrderBtn').onclick=lookupTracking;const trackParam=new URLSearchParams(location.search).get('track');if(trackParam){$('trackingCode').value=trackParam;lookupTracking();}\nloadStore();
