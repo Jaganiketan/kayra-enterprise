@@ -21,10 +21,10 @@ service cloud.firestore {
         && request.resource.data.price is number
         && request.resource.data.price >= 0
         && request.resource.data.total is number
-        && request.resource.data.total >= 0;
+        && request.resource.data.total >= 0\n        && request.resource.data.trackingCode is string\n        && request.resource.data.trackingCode.matches("^[A-F0-9]{16}$");
       allow read, update, delete: if isAdmin();
     }
-    match /customers/{id} {
+    match /publicOrderTracking/{code} {\n      allow get: if code.matches("^[A-F0-9]{16}$");\n      allow list: if false;\n      allow create: if code.matches("^[A-F0-9]{16}$")\n        && request.resource.data.keys().hasOnly(["orderId", "status", "items", "total", "createdAt", "updatedAt"])\n        && request.resource.data.orderId is string\n        && request.resource.data.status == "pending"\n        && request.resource.data.items is list\n        && request.resource.data.total is number\n        && request.resource.data.total >= 0;\n      allow update: if isAdmin()\n        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status", "updatedAt"]);\n      allow delete: if isAdmin();\n    }\n    match /customers/{id} {
       allow create: if request.resource.data.name is string
         && request.resource.data.phone is string
         && request.resource.data.marketingConsent == true
