@@ -6,7 +6,7 @@
 <title>Kayra Enterprise | Wholesale & Retail</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=20261223-3">
 </head>
 <body>
 <div class="topline">WHOLESALE & RETAIL <span>•</span> Quality Products · Best Price · Trusted Service</div>
@@ -28,8 +28,8 @@
 <footer><a class="brand footer-brand" href="#home"><span class="brand-mark">K</span><span><b>Kayra Enterprise</b><small>WHOLESALE & RETAIL</small></span></a><span>© <span id="year"></span> Kayra Enterprise. All rights reserved.</span><a href="admin.html">Admin</a></footer>
 <div class="overlay" id="overlay"></div>
 <aside class="cart-drawer" id="cartDrawer"><div class="drawer-head"><div><div class="eyebrow">YOUR SELECTION</div><h3>Shopping bag</h3></div><button class="close-btn" id="cartClose">×</button></div><div class="cart-items" id="cartItems"><p class="empty-state">Your bag is empty.</p></div><div class="cart-bottom"><div class="subtotal"><span>Subtotal</span><b id="cartSubtotal">₹0</b></div><button class="primary-btn full-btn" id="checkoutOpen">Continue to checkout <span>→</span></button><small>Final confirmation will be shared by our team.</small></div></aside>
-<div class="modal" id="productModal"><div class="modal-panel product-modal"><button class="close-btn modal-close" data-close="productModal">×</button><div id="productDetail"></div></div></div>
+<div class="modal" id="productModal"><div class="modal-panel product-modal"><button class="close-btn modal-close" data-close="productModal" aria-label="Close product details">×</button><div id="productDetail"></div></div></div>
 <div class="modal" id="checkoutModal"><div class="modal-panel checkout-panel"><button class="close-btn modal-close" data-close="checkoutModal">×</button><div class="eyebrow">ALMOST THERE</div><h2>Complete your order.</h2><p class="muted">Share your contact details and we’ll confirm your order.</p><form id="checkoutForm"><label>Your name<input name="name" required maxlength="80" autocomplete="name" placeholder="Enter your full name"></label><label>Mobile number<input name="phone" required inputmode="numeric" pattern="[0-9+ ]{10,16}" maxlength="16" autocomplete="tel" placeholder="10-digit mobile number"></label><label>Delivery address<textarea name="address" required maxlength="500" rows="3" placeholder="House / street / area / city"></textarea></label><label>Order note <span class="optional">Optional</span><textarea name="note" maxlength="300" rows="2" placeholder="Any special instructions?"></textarea></label><div class="checkout-total"><span>Order total</span><b id="checkoutTotal">₹0</b></div><button class="primary-btn full-btn" type="submit" id="placeOrder">Place order <span>→</span></button><div id="checkoutMessage" class="form-message"></div></form></div></div>
 <div class="toast" id="toast" role="status"></div>
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=20261223-3"></script>
 </body></html>
