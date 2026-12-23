@@ -9,6 +9,9 @@ let products = [], categories = [], settings = { whatsappNumber: FALLBACK_WHATSA
 let cart = [];
 try { const saved = JSON.parse(sessionStorage.getItem('kayra_cart_v2') || '[]'); cart = Array.isArray(saved) ? saved.filter(x => x && typeof x.id === 'string' && Number.isInteger(x.qty) && x.qty > 0) : []; } catch { cart = []; }
 
+function openModal(id){const el=$(id);if(!el)return;el.classList.add('open');history.pushState({kayraModal:id},'',`#${id}`);}
+function closeModal(id,fromHistory=false){const el=$(id);if(!el)return;el.classList.remove('open');if(!fromHistory&&history.state?.kayraModal===id)history.back();}
+window.addEventListener('popstate',()=>{document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open'));});
 function toast(message){ const el=$('toast'); el.textContent=message; el.classList.add('show'); clearTimeout(toast.timer); toast.timer=setTimeout(()=>el.classList.remove('show'),2400); }
 function saveCart(){ sessionStorage.setItem('kayra_cart_v2', JSON.stringify(cart)); renderCart(); }
 function priceOf(p){const offer=Number(p.offerPrice||0), price=Number(p.price||0);return offer>0&&offer<price?offer:price;}
@@ -54,21 +57,21 @@ function renderProducts(){
   document.querySelectorAll('[data-product]').forEach(el=>el.onclick=e=>{if(e.target.closest('[data-add]'))return;showProduct(el.dataset.product)});
   document.querySelectorAll('[data-add]').forEach(b=>b.onclick=e=>{e.stopPropagation();addToCart(b.dataset.add)});
 }
-function showProduct(id){const p=products.find(x=>x.id===id);if(!p)return;const img=imageOf(p),price=priceOf(p),old=Number(p.price||0);$('productDetail').innerHTML=`<div class="product-detail-grid"><div class="detail-image">${img?`<img src="${esc(img)}" alt="${esc(p.name)}">`:'<span>No image</span>'}</div><div class="detail-copy"><div class="eyebrow">${esc(p.category||'KAYRA COLLECTION')}</div><h2>${esc(p.name)}</h2>${p.sku?`<div class="muted">SKU: ${esc(p.sku)}</div>`:''}<p>${esc(p.description||'Contact us for more product details and bulk order options.')}</p><div class="detail-stock">● ${available(p)?'In stock':'Currently unavailable'} ${p.stockQty?`· ${Number(p.stockQty)} pieces`:''}</div><div class="detail-price">${money(price)} ${price<old?`<small class="old-price">${money(old)}</small>`:''}</div><button class="primary-btn" id="detailAdd" ${available(p)?'':'disabled'}>Add to bag <span>＋</span></button><a class="text-link" style="display:block;margin-top:18px" target="_blank" rel="noopener" href="${whatsappUrl(productMessage(p))}">Ask about this product ↗</a></div></div>`;$('detailAdd').onclick=()=>{addToCart(id);$('productModal').classList.remove('open')};$('productModal').classList.add('open');}
+function showProduct(id){const p=products.find(x=>x.id===id);if(!p)return;const img=imageOf(p),price=priceOf(p),old=Number(p.price||0);$('productDetail').innerHTML=`<div class="product-detail-grid"><div class="detail-image">${img?`<img src="${esc(img)}" alt="${esc(p.name)}">`:'<span>No image</span>'}</div><div class="detail-copy"><div class="eyebrow">${esc(p.category||'KAYRA COLLECTION')}</div><h2>${esc(p.name)}</h2>${p.sku?`<div class="muted">SKU: ${esc(p.sku)}</div>`:''}<p>${esc(p.description||'Contact us for more product details and bulk order options.')}</p><div class="detail-stock">● ${available(p)?'In stock':'Currently unavailable'} ${p.stockQty?`· ${Number(p.stockQty)} pieces`:''}</div><div class="detail-price">${money(price)} ${price<old?`<small class="old-price">${money(old)}</small>`:''}</div><button class="primary-btn" id="detailAdd" ${available(p)?'':'disabled'}>Add to bag <span>＋</span></button><a class="text-link" style="display:block;margin-top:18px" target="_blank" rel="noopener" href="${whatsappUrl(productMessage(p))}">Ask about this product ↗</a></div></div>`;$('detailAdd').onclick=()=>{addToCart(id);closeModal('productModal')};openModal('productModal');}
 function addToCart(id){const p=products.find(x=>x.id===id);if(!p||!available(p)){toast('This product is currently unavailable.');return;}const item=cart.find(x=>x.id===id);const qty=item?.qty||0;if(qty>=Number(p.stockQty||1)){toast('Available stock limit reached.');return;}if(item)item.qty++;else cart.push({id,qty:1});saveCart();toast('Added to your bag.');}
 function changeQty(id,delta){const item=cart.find(x=>x.id===id),p=products.find(x=>x.id===id);if(!item)return;item.qty+=delta;if(item.qty<=0)cart=cart.filter(x=>x.id!==id);else if(p&&item.qty>Number(p.stockQty||1)){item.qty=Number(p.stockQty||1);toast('Available stock limit reached.');}saveCart();}
 function renderCart(){const count=cart.reduce((s,x)=>s+x.qty,0),total=cart.reduce((s,x)=>{const p=products.find(p=>p.id===x.id);return s+(p?priceOf(p)*x.qty:0)},0);$('cartCount').textContent=count;$('cartSubtotal').textContent=money(total);$('checkoutTotal').textContent=money(total);$('cartItems').innerHTML=cart.length?cart.map(x=>{const p=products.find(p=>p.id===x.id);if(!p)return '';return `<div class="cart-row"><img src="${esc(imageOf(p))}" alt=""><div><b>${esc(p.name)}</b><small>${money(priceOf(p))} each</small><div class="qty-control"><button data-minus="${esc(p.id)}">−</button><span>${x.qty}</span><button data-plus="${esc(p.id)}">＋</button></div></div><b>${money(priceOf(p)*x.qty)}</b></div>`}).join(''):'<p class="empty-state">Your bag is empty. Browse the collection to add products.</p>';
   document.querySelectorAll('[data-minus]').forEach(b=>b.onclick=()=>changeQty(b.dataset.minus,-1));document.querySelectorAll('[data-plus]').forEach(b=>b.onclick=()=>changeQty(b.dataset.plus,1));}
 function openCart(){ $('overlay').classList.add('show');$('cartDrawer').classList.add('open'); }
 function closeCart(){ $('overlay').classList.remove('show');$('cartDrawer').classList.remove('open'); }
-function openCheckout(){if(!cart.length){toast('Your bag is empty.');return;}closeCart();$('checkoutMessage').textContent='';$('checkoutModal').classList.add('open');}
+function openCheckout(){if(!cart.length){toast('Your bag is empty.');return;}closeCart();$('checkoutMessage').textContent='';openModal('checkoutModal');}
 
 $('cartOpen').onclick=openCart;$('cartClose').onclick=closeCart;$('overlay').onclick=closeCart;$('checkoutOpen').onclick=openCheckout;
 $('searchInput').oninput=renderProducts;$('sortSelect').onchange=renderProducts;
 $('searchToggle').onclick=()=>{$('searchInput').focus();$('products').scrollIntoView({behavior:'smooth'});};
 $('menuToggle').onclick=()=>document.querySelector('.site-header nav').classList.toggle('show');
-document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$($(b.dataset.close)).classList.remove('open'));
-document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closeModal(b.dataset.close));
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeModal(m.id)}));
 $('year').textContent=new Date().getFullYear();renderCart();
 
 $('checkoutForm').onsubmit=async e=>{
