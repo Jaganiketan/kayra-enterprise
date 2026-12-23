@@ -53,3 +53,13 @@ Admin URL:
 https://jaganiketan.github.io/kayra-enterprise/admin.html
 
 नोट: इस चैट से GitHub खाते में सीधे commit/push या Firebase Console में Rules publish नहीं किया गया है। यह ZIP source package है; live website अभी बदली नहीं गई है।
+
+
+MY ORDERS / LIVE TRACKING UPDATE
+- Checkout creates the order and its public tracking summary together in one atomic Firestore batch.
+- Customer saves the 16-character private tracking code and enters it in the My Orders section.
+- The tracking summary contains order ID, item names/quantities, total and status only; it does not expose customer phone/address.
+- The customer tracking page listens for live status changes while open. Reopening the page with the code shows the latest saved status.
+- Admin status changes update the private order and public tracking summary in one batch.
+- Before this works on the live site, review and publish firestore.rules.example in Firebase Console after taking a Rules backup. This has NOT been deployed to Firebase from this task.
+- Existing orders created before this change without trackingCode cannot be tracked through the new My Orders section.
