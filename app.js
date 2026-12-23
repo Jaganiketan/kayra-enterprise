@@ -9,9 +9,12 @@ let products = [], categories = [], settings = { whatsappNumber: FALLBACK_WHATSA
 let cart = [];
 try { const saved = JSON.parse(sessionStorage.getItem('kayra_cart_v2') || '[]'); cart = Array.isArray(saved) ? saved.filter(x => x && typeof x.id === 'string' && Number.isInteger(x.qty) && x.qty > 0) : []; } catch { cart = []; }
 
-function openModal(id){const el=$(id);if(!el)return;el.classList.add('open');history.pushState({kayraModal:id},'',`#${id}`);}
+function openModal(id){const el=$(id);if(!el)return;el.classList.add('open');history.pushState({...((history.state&&typeof history.state==='object')?history.state:{}),kayraModal:id},'',location.pathname+location.search+'#'+id);}
 function closeModal(id,fromHistory=false){const el=$(id);if(!el)return;el.classList.remove('open');if(!fromHistory&&history.state?.kayraModal===id)history.back();}
-window.addEventListener('popstate',()=>{document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open'));});
+function closeAllModalsFromNavigation(){document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open'));}
+window.addEventListener('popstate',closeAllModalsFromNavigation);
+window.addEventListener('hashchange',()=>{if(!['#productModal','#checkoutModal'].includes(location.hash))closeAllModalsFromNavigation();});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-close]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();closeModal(b.dataset.close);},true);
 function toast(message){ const el=$('toast'); el.textContent=message; el.classList.add('show'); clearTimeout(toast.timer); toast.timer=setTimeout(()=>el.classList.remove('show'),2400); }
 function saveCart(){ sessionStorage.setItem('kayra_cart_v2', JSON.stringify(cart)); renderCart(); }
 function priceOf(p){const offer=Number(p.offerPrice||0), price=Number(p.price||0);return offer>0&&offer<price?offer:price;}
