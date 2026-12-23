@@ -100,4 +100,5 @@ $('checkoutForm').onsubmit=async e=>{
   }catch(err){console.error(err);$('checkoutMessage').textContent='Order could not be submitted. Please contact us on WhatsApp.';}
   finally{btn.disabled=false;btn.innerHTML='Place order <span>→</span>';}
 };
-$('trackOrderBtn').onclick=lookupTracking;const trackParam=new URLSearchParams(location.search).get('track');if(trackParam){$('trackingCode').value=trackParam;lookupTracking();}\nloadStore();
+$('trackOrderBtn').onclick=lookupTracking;const trackParam=new URLSearchParams(location.search).get('track');if(trackParam){$('trackingCode').value=trackParam;lookupTracking();}
+loadStore();
