@@ -52,7 +52,7 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    match /customers/{id} {
+    match /cancellationRequests/{code} {\n      allow create: if code.matches("^[A-F0-9]{16}$")\n        && request.resource.data.keys().hasOnly(["orderId", "trackingCode", "status", "reason", "createdAt", "updatedAt"])\n        && request.resource.data.orderId is string\n        && request.resource.data.trackingCode == code\n        && request.resource.data.status == "requested"\n        && request.resource.data.reason is string\n        && get(/databases/$(database)/documents/publicOrderTracking/$(code)).data.orderId == request.resource.data.orderId\n        && get(/databases/$(database)/documents/publicOrderTracking/$(code)).data.status in ["pending", "accepted", "processing"];\n      allow read: if isAdmin();\n      allow update, delete: if isAdmin();\n    }\n\n    match /customers/{id} {
       allow create: if
         request.resource.data.name is string
         && request.resource.data.phone is string
