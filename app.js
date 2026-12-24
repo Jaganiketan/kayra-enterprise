@@ -18,7 +18,12 @@ function lookupTracking(){
     if(!snap.exists()){out.textContent='Tracking code not found. Please check the code.';return;}
     const t=snap.data(),status=String(t.status||'pending').toLowerCase();
     const items=Array.isArray(t.items)?t.items:[];
-    out.innerHTML='<div class="tracking-card"><b class="tracking-status">'+esc(labels[status]||status)+'</b><p>Order ID: '+esc(t.orderId||'')+'</p><p>'+items.map(esc).join('<br>')+'</p><p><b>Total: '+money(t.total)+'</b></p><small>Live status · Last updated: '+(t.updatedAt?.toDate?t.updatedAt.toDate().toLocaleString('en-IN'):'Just now')+'</small><p class="tracking-help">This page refreshes automatically when Kayra Enterprise updates your order.</p></div>';
+    const stages=[['pending','Order received'],['accepted','Order confirmed'],['processing','Preparing order'],['shipped','Shipped'],['delivered','Delivered']];
+    const terminal=['cancelled','rejected'].includes(status),current=stages.findIndex(x=>x[0]===status);
+    const progress=terminal
+      ? '<div class="tracking-terminal">'+esc(labels[status]||status)+'</div>'
+      : '<ol class="tracking-steps">'+stages.map((s,i)=>'<li class="'+(i<current?'done':i===current?'current':'')+'"><span class="step-dot">'+(i<current?'✓':i+1)+'</span><span>'+esc(s[1])+'</span></li>').join('')+'</ol>';
+    out.innerHTML='<div class="tracking-card"><b class="tracking-status">'+esc(labels[status]||status)+'</b>'+progress+'<p><b>Order ID:</b> '+esc(t.orderId||'')+'</p><p>'+items.map(esc).join('<br>')+'</p><p><b>Total: '+money(t.total)+'</b></p><small>Live status · Last updated: '+(t.updatedAt?.toDate?t.updatedAt.toDate().toLocaleString('en-IN'):'Just now')+'</small><p class="tracking-help">This page updates automatically when Kayra Enterprise changes your order status.</p></div>';
   },err=>{console.error('Tracking listener failed:',err);out.textContent='Tracking is temporarily unavailable. Please contact Kayra Enterprise.';});
 }
 
