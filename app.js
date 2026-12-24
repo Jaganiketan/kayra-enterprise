@@ -7,6 +7,14 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const FALLBACK_WHATSAPP = '918673822563';
 function makeTrackingCode(){const bytes=new Uint8Array(8);crypto.getRandomValues(bytes);return Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();}
 let trackingUnsubscribe = null;
+const MY_ORDERS_KEY='kayra_my_orders_v1';
+function readMyOrders(){try{const v=JSON.parse(localStorage.getItem(MY_ORDERS_KEY)||'[]');return Array.isArray(v)?v.filter(x=>x&&/^[A-F0-9]{16}$/.test(x.code||'')):[]}catch{return []}}
+function saveMyOrder(order){const all=readMyOrders().filter(x=>x.code!==order.code);all.unshift(order);try{localStorage.setItem(MY_ORDERS_KEY,JSON.stringify(all.slice(0,30)))}catch(e){console.warn('Could not save local order list:',e)}renderMyOrders()}
+function renderMyOrders(){
+ const host=$('myOrdersList');if(!host)return;const orders=readMyOrders();
+ host.innerHTML=orders.length?orders.map(o=>`<article class="my-order-card"><div class="my-order-products">${(o.products||[]).map(p=>`<div class="my-order-product">${p.image?`<img src="${esc(p.image)}" alt="">`:'<div class="my-order-no-image">K</div>'}<span><b>${esc(p.name)}</b><small>Qty: ${Number(p.quantity)||1}</small></span></div>`).join('')}</div><div class="my-order-meta"><span><b>${money(o.total)}</b></span><small>${esc(o.date||'')}</small><small>Code: ${esc(o.code)}</small><button type="button" class="primary-btn" data-track-saved="${esc(o.code)}">View status →</button></div></article>`).join(''):'<p class="empty-state">Your saved orders will appear here after checkout on this device. Keep your tracking code safe.</p>';
+ host.querySelectorAll('[data-track-saved]').forEach(b=>b.onclick=()=>{$('trackingCode').value=b.dataset.trackSaved;lookupTracking();$('trackingResult').scrollIntoView({behavior:'smooth',block:'nearest'})});
+}
 function lookupTracking(){
   const code=$('trackingCode').value.trim().toUpperCase(),out=$('trackingResult');
   if(trackingUnsubscribe){trackingUnsubscribe();trackingUnsubscribe=null;}
@@ -130,6 +138,7 @@ $('checkoutForm').onsubmit=async e=>{
     batch.set(doc(db,'publicOrderTracking',trackingCode),{orderId:orderRef.id,status:'pending',items:lines.map(x=>x.productName+' x '+x.quantity),total,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
     await batch.commit();
     // Do not create a marketing/customer record without explicit consent.
+    saveMyOrder({code:trackingCode,total,products:lines.map(x=>{const p=products.find(v=>v.id===x.productId);return {name:x.productName,quantity:x.quantity,image:p?imageOf(p):''}}),date:new Date().toLocaleString('en-IN')});
     cart=[];saveCart();formEl.reset();$('checkoutModal').classList.remove('open');
     $('trackingCode').value=trackingCode;
     $('trackingResult').innerHTML='<div class="tracking-card"><b>Order placed successfully!</b><p>Your tracking code: <strong>'+esc(trackingCode)+'</strong></p><p>Save this code. You can reopen this website and enter it under My Orders to see every status update.</p></div>';
@@ -139,4 +148,5 @@ $('checkoutForm').onsubmit=async e=>{
   finally{btn.disabled=false;btn.innerHTML='Place order <span>→</span>';}
 };
 $('trackOrderBtn').onclick=lookupTracking;const trackParam=new URLSearchParams(location.search).get('track');if(trackParam){$('trackingCode').value=trackParam;lookupTracking();}
+renderMyOrders();
 loadStore();
