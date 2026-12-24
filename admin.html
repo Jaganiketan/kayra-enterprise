@@ -80,7 +80,7 @@
 
 <div class="card"><h2>📦 Order History</h2>
 <input id="osearch" placeholder="Search customer/product/phone...">
-<div class="row"><select id="filter"><option value="all">All</option><option>pending</option><option>accepted</option><option>rejected</option><option>completed</option><option>cancelled</option></select><select id="period"><option value="all">All Time</option><option value="today">Today</option><option value="month">This Month</option></select></div>
+<div class="row"><select id="filter"><option value="all">All statuses</option><option>pending</option><option>accepted</option><option>processing</option><option>shipped</option><option>delivered</option><option>cancelled</option><option>rejected</option></select><select id="period"><option value="all">All Time</option><option value="today">Today</option><option value="month">This Month</option></select></div>
 <div id="orderMsg" class="msg"></div><div id="olist">Loading...</div>
 </div>
 
@@ -293,7 +293,7 @@ $("customerSearch").oninput=renderCustomers;
 $("osearch").oninput=renderOrders;$("filter").onchange=renderOrders;$("period").onchange=renderOrders;
 
 function report(){
-  const completed=orders.filter(o=>o.status==="completed"),sales=completed.reduce((s,o)=>s+Number(o.total||o.amount||o.price||0),0);
+  const completed=orders.filter(o=>["delivered","completed"].includes(String(o.status||"").toLowerCase())),sales=completed.reduce((s,o)=>s+Number(o.total||o.amount||o.price||0),0);
   $("po").textContent=orders.filter(o=>String(o.status||"pending")==="pending").length;$("sales").textContent=money(sales);
   $("ro").textContent=orders.length;$("rc").textContent=completed.length;$("rs").textContent=money(sales);
   const m={};completed.forEach(o=>{const n=o.productName||o.product||"Product";m[n]=(m[n]||0)+Number(o.quantity||1)});
