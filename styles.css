@@ -22,3 +22,19 @@
 .detail-gallery-controls{display:flex;justify-content:center;align-items:center;gap:18px;padding:8px 10px 0;color:#6e7c72;font-size:10px}
 .detail-gallery-controls button{border:0;background:transparent;color:var(--green);font:700 10px 'DM Sans';cursor:pointer;padding:6px}
 @media(max-width:650px){.detail-gallery .detail-image{height:250px;min-height:250px}.detail-thumb{width:52px;height:52px;flex-basis:52px}}
+
+
+/* Customer My Orders saved on this browser/device */
+.my-orders-list{display:grid;gap:12px;margin-top:18px}
+.my-order-card{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(180px,.8fr);gap:16px;align-items:center;border:1px solid #e3e9e3;border-radius:8px;padding:14px;background:#fff}
+.my-order-products{display:grid;gap:10px}
+.my-order-product{display:flex;align-items:center;gap:10px;min-width:0}
+.my-order-product img,.my-order-no-image{width:54px;height:54px;flex:0 0 54px;object-fit:contain;background:#f4f6f1;border-radius:5px}
+.my-order-no-image{display:grid;place-items:center;color:var(--green);font-weight:800}
+.my-order-product span{display:grid;gap:4px;min-width:0}
+.my-order-product b{font-size:12px;overflow-wrap:anywhere}
+.my-order-product small,.my-order-meta small{font-size:10px;color:#778178}
+.my-order-meta{display:grid;justify-items:start;gap:6px}
+.my-order-meta>span{font-size:15px;color:var(--green)}
+.my-order-meta .primary-btn{padding:9px 13px;font-size:10px;margin-top:4px}
+@media(max-width:600px){.my-order-card{grid-template-columns:1fr}.my-order-meta{grid-template-columns:1fr 1fr;align-items:center}.my-order-meta .primary-btn{grid-column:1/-1}}
