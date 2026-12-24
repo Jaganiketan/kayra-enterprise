@@ -57,7 +57,7 @@ service cloud.firestore {
         request.resource.data.name is string
         && request.resource.data.phone is string
         && request.resource.data.marketingConsent == true
-        && request.resource.data.source == "website_popup";
+        && request.resource.data.source in ["website_popup", "website_checkout"];
       allow read, update, delete: if isAdmin();
     }
 
