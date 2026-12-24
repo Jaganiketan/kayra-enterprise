@@ -176,7 +176,8 @@ async function cloudUpload(file){
 }
 
 async function loadProducts(){const s=await getDocs(collection(db,"products"));products=s.docs.map(d=>({id:d.id,...d.data()}));$("tp").textContent=products.length;renderProducts()}
-function subscribeCancellationRequests(){if(cancellationUnsubscribe)cancellationUnsubscribe();cancellationUnsubscribe=onSnapshot(collection(db,"cancellationRequests"),s=>{cancellationRequests=s.docs.map(d=>({id:d.id,...d.data()}));renderCancellationRequests()},e=>console.warn("Cancellation requests unavailable:",e));}\nfunction subscribeOrders(){
+function subscribeCancellationRequests(){if(cancellationUnsubscribe)cancellationUnsubscribe();cancellationUnsubscribe=onSnapshot(collection(db,"cancellationRequests"),s=>{cancellationRequests=s.docs.map(d=>({id:d.id,...d.data()}));renderCancellationRequests()},e=>console.warn("Cancellation requests unavailable:",e));}
+function subscribeOrders(){
   if(ordersUnsubscribe)ordersUnsubscribe();
   ordersUnsubscribe=onSnapshot(collection(db,"orders"),s=>{orders=s.docs.map(d=>({id:d.id,...d.data()}));$("to").textContent=orders.length;renderOrders();report()},e=>msg($("orderMsg"),"Order updates unavailable: "+e.message,"err"));
 }
