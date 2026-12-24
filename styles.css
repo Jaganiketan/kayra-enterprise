@@ -8,3 +8,5 @@
 .tracking-card .tracking-status{display:inline-block;padding:7px 12px;border-radius:999px;background:#dcefe4;color:#07543a;font-size:16px}
 .tracking-card p{margin:10px 0}
 .tracking-card small,.tracking-help{color:#66766d}
+
+.tracking-steps{list-style:none;padding:14px 0 4px;margin:12px 0;display:grid;gap:0}.tracking-steps li{display:flex;align-items:center;gap:12px;min-height:38px;color:#8a9890;font-size:13px;position:relative}.tracking-steps li:not(:last-child):before{content:'';position:absolute;left:13px;top:27px;height:22px;border-left:2px solid #dce5df}.tracking-steps .step-dot{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:#e8eee9;color:#748078;font-size:11px;font-weight:800;z-index:1}.tracking-steps li.done{color:#176b4d}.tracking-steps li.done .step-dot,.tracking-steps li.current .step-dot{background:#0b513b;color:#fff}.tracking-steps li.current{color:#0b513b;font-weight:800}.tracking-terminal{margin:14px 0;padding:12px;border-radius:10px;background:#fff0ee;color:#a52e26;font-weight:800}
