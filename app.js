@@ -12,9 +12,11 @@ function readMyOrders(){try{const v=JSON.parse(localStorage.getItem(MY_ORDERS_KE
 function saveMyOrder(order){const all=readMyOrders().filter(x=>x.code!==order.code);all.unshift(order);try{localStorage.setItem(MY_ORDERS_KEY,JSON.stringify(all.slice(0,30)))}catch(e){console.warn('Could not save local order list:',e)}renderMyOrders()}
 function renderMyOrders(){
  const host=$('myOrdersList');if(!host)return;const orders=readMyOrders();
- host.innerHTML=orders.length?orders.map(o=>`<article class="my-order-card"><div class="my-order-products">${(o.products||[]).map(p=>`<div class="my-order-product">${p.image?`<img src="${esc(p.image)}" alt="">`:'<div class="my-order-no-image">K</div>'}<span><b>${esc(p.name)}</b><small>Qty: ${Number(p.quantity)||1}</small></span></div>`).join('')}</div><div class="my-order-meta"><span><b>${money(o.total)}</b></span><small>${esc(o.date||'')}</small><small>Code: ${esc(o.code)}</small><button type="button" class="primary-btn" data-track-saved="${esc(o.code)}">View status →</button></div></article>`).join(''):'<p class="empty-state">Your saved orders will appear here after checkout on this device. Keep your tracking code safe.</p>';
+ host.innerHTML=orders.length?orders.map(o=>`<article class="my-order-card"><div class="my-order-products">${(o.products||[]).map(p=>`<div class="my-order-product">${p.image?`<img src="${esc(p.image)}" alt="">`:'<div class="my-order-no-image">K</div>'}<span><b>${esc(p.name)}</b><small>Qty: ${Number(p.quantity)||1}</small></span></div>`).join('')}</div><div class="my-order-meta"><span><b>${money(o.total)}</b></span><small>${esc(o.date||'')}</small><small>Code: ${esc(o.code)}</small><button type="button" class="primary-btn" data-track-saved="${esc(o.code)}">View status →</button><button type="button" class="secondary-btn" data-cancel-saved="${esc(o.code)}">Request cancellation</button></div></article>`).join(''):'<p class="empty-state">Your saved orders will appear here after checkout on this device. Keep your tracking code safe.</p>';
  host.querySelectorAll('[data-track-saved]').forEach(b=>b.onclick=()=>{$('trackingCode').value=b.dataset.trackSaved;lookupTracking();$('trackingResult').scrollIntoView({behavior:'smooth',block:'nearest'})});
+ host.querySelectorAll('[data-cancel-saved]').forEach(b=>b.onclick=()=>requestCancellation(b.dataset.cancelSaved));
 }
+async function requestCancellation(code){try{const ref=doc(db,'publicOrderTracking',code),snap=await getDoc(ref);if(!snap.exists()){toast('Order tracking code not found.');return;}const status=String(snap.data().status||'pending').toLowerCase();if(!['pending','accepted','processing'].includes(status)){toast('Cancellation is available only before shipping.');return;}await setDoc(doc(db,'cancellationRequests',code),{orderId:snap.data().orderId,trackingCode:code,status:'requested',reason:'Customer requested cancellation',createdAt:serverTimestamp(),updatedAt:serverTimestamp()});toast('Cancellation request sent. Please wait for store approval.');}catch(e){console.error(e);toast('Could not send request. Please contact the store.');}}
 function lookupTracking(){
   const code=$('trackingCode').value.trim().toUpperCase(),out=$('trackingResult');
   if(trackingUnsubscribe){trackingUnsubscribe();trackingUnsubscribe=null;}
@@ -31,7 +33,7 @@ function lookupTracking(){
     const progress=terminal
       ? '<div class="tracking-terminal">'+esc(labels[status]||status)+'</div>'
       : '<ol class="tracking-steps">'+stages.map((s,i)=>'<li class="'+(i<current?'done':i===current?'current':'')+'"><span class="step-dot">'+(i<current?'✓':i+1)+'</span><span>'+esc(s[1])+'</span></li>').join('')+'</ol>';
-    out.innerHTML='<div class="tracking-card"><b class="tracking-status">'+esc(labels[status]||status)+'</b>'+progress+'<p><b>Order ID:</b> '+esc(t.orderId||'')+'</p><p>'+items.map(esc).join('<br>')+'</p><p><b>Total: '+money(t.total)+'</b></p><small>Live status · Last updated: '+(t.updatedAt?.toDate?t.updatedAt.toDate().toLocaleString('en-IN'):'Just now')+'</small><p class="tracking-help">This page updates automatically when Kayra Enterprise changes your order status.</p></div>';
+    out.innerHTML='<div class="tracking-card"><b class="tracking-status">'+esc(labels[status]||status)+'</b>'+progress+'<p><b>Order ID:</b> '+esc(t.orderId||'')+'</p><p>'+items.map(esc).join('<br>')+'</p><p><b>Total: '+money(t.total)+'</b></p>'+(['pending','accepted','processing'].includes(status)?'<button type="button" class="secondary-btn" id="requestCancelFromTracking">Request cancellation</button>':'')+'<small>Live status · Last updated: '+(t.updatedAt?.toDate?t.updatedAt.toDate().toLocaleString('en-IN'):'Just now')+'</small><p class="tracking-help">This page updates automatically when Kayra Enterprise changes your order status.</p></div>';const cancelBtn=$('requestCancelFromTracking');if(cancelBtn)cancelBtn.onclick=()=>requestCancellation(code);
   },err=>{console.error('Tracking listener failed:',err);out.textContent='Tracking is temporarily unavailable. Please contact Kayra Enterprise.';});
 }
 
@@ -134,7 +136,7 @@ $('checkoutForm').onsubmit=async e=>{
     const orderRef=doc(collection(db,'orders'));
     const order={trackingCode,customerName:name,name,phone,mobile:phone,address,note,items:lines,productName:lines.length===1?lines[0].productName:`${lines.length} products`,product:lines.length===1?lines[0].productName:'Multiple products',quantity:orderQuantity,total,amount:total,price:total,status:'pending',source:'website_v2',createdAt:serverTimestamp(),updatedAt:serverTimestamp()};
     const batch=writeBatch(db);
-    batch.set(orderRef,{...order,marketingConsent});
+    batch.set(orderRef,order);
     batch.set(doc(db,'publicOrderTracking',trackingCode),{orderId:orderRef.id,status:'pending',items:lines.map(x=>x.productName+' x '+x.quantity),total,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
     await batch.commit();
     // Save promotional contact separately so a rules mismatch can never block the customer's order.
