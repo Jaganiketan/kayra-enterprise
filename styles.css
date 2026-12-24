@@ -46,3 +46,6 @@
 .marketing-consent span{display:grid;gap:5px}
 .marketing-consent b{font-size:12px;color:var(--ink)}
 .marketing-consent small{font-size:10px;line-height:1.55;color:#78847b;font-weight:400}
+
+/* Customer cancellation request button */
+.secondary-btn{display:inline-flex;align-items:center;justify-content:center;padding:10px 13px;border:1px solid #d6e2d9;border-radius:5px;background:#fff;color:#0b513b;font-size:11px;font-weight:700;cursor:pointer;margin-top:8px}.secondary-btn:hover{background:#edf5ef}
