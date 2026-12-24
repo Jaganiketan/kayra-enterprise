@@ -82,6 +82,8 @@
 <input id="osearch" placeholder="Search customer/product/phone...">
 <div class="row"><select id="filter"><option value="all">All statuses</option><option>pending</option><option>accepted</option><option>processing</option><option>shipped</option><option>delivered</option><option>cancelled</option><option>rejected</option></select><select id="period"><option value="all">All Time</option><option value="today">Today</option><option value="month">This Month</option></select></div>
 <div id="orderMsg" class="msg"></div><div id="olist">Loading...</div>
+<details class="item" id="completedArchive"><summary><b>📁 Completed Orders</b> <span id="completedCount" class="pill">0</span></summary><div id="completedList"></div></details>
+<details class="item" id="cancelledArchive"><summary><b>📁 Cancelled / Rejected Orders</b> <span id="cancelledCount" class="pill">0</span></summary><div id="cancelledList"></div></details>
 </div>
 
 <div class="card"><h2>📢 WhatsApp Marketing / Opt-ins</h2><div class="small">केवल opted-in ग्राहकों को promotional message भेजें। Send दबाने पर WhatsApp खुलेगा; हर ग्राहक को अलग से भेजना होगा।</div><textarea id="campaignMessage" rows="4" placeholder="अपना विज्ञापन / ऑफर मैसेज यहाँ लिखें..."></textarea><div class="small">मैसेज नीचे हर opted-in ग्राहक के WhatsApp लिंक में जुड़ेगा।</div>
@@ -98,6 +100,14 @@
 <div class="stat"><div id="rs" class="num">₹0</div><div class="small">Sales</div></div>
 </div>
 <div id="best"></div>
+<hr>
+<h3>📄 Download Reports</h3>
+<div class="grid">
+  <label>Month<select id="reportMonth"></select></label>
+  <label>Year<select id="reportYear"></select></label>
+</div>
+<div class="row"><button id="monthlyPdf" class="btn blue">Download Monthly PDF</button><button id="yearlyPdf" class="btn green">Download Yearly PDF</button></div>
+<div class="small">PDF मोबाइल में खुलेगा। Print विकल्प में “Save as PDF” चुनें। इसमें ग्राहक, ऑर्डर, स्थिति और बिक्री का सारांश होगा।</div>
 </div>
 
 <div class="card"><h2>🤖 Gemini AI</h2>
@@ -276,10 +286,24 @@ $("saveEdit").onclick=async()=>{
   }catch(e){msg($("editMsg"),"❌ "+e.message,"err")}
 };
 
+function isCompleted(o){return ["delivered","completed"].includes(String(o.status||"").toLowerCase())}
+function isCancelled(o){return ["cancelled","rejected"].includes(String(o.status||"").toLowerCase())}
+function orderCard(o,archived=false){
+  const st=String(o.status||"pending"),total=o.total||o.amount||o.price||0,rawPhone=String(o.phone||o.mobile||"").replace(/\D/g,""),phone=rawPhone.length===10?"91"+rawPhone:(rawPhone.length===12&&rawPhone.startsWith("91")?rawPhone:"");
+  const itemLines=Array.isArray(o.items)?o.items.map(x=>`${esc(x.productName||x.product||"Product")} × ${Number(x.quantity||1)}`).join("<br>"):`${esc(o.productName||o.product||"Product")} × ${o.quantity||1}`;
+  const waItems=Array.isArray(o.items)?o.items.map(x=>`${x.productName||x.product||"Product"} x ${Number(x.quantity||1)} — ₹${Number(x.price||0)}`).join("\n"):`${o.productName||o.product||"Product"} x ${o.quantity||1}`;
+  const waText=`Hello ${o.customerName||o.name||"Customer"},\n\nYour Kayra Enterprise order update:\nOrder ID: ${o.id}\nStatus: ${st}\nCustomer: ${o.customerName||o.name||"Customer"}\nMobile: ${o.phone||o.mobile||""}\nItems:\n${waItems}\nTotal: ₹${total}\nAddress: ${o.address||"Not provided"}\nTracking code: ${o.trackingCode||"Not available"}\n\nThank you for shopping with Kayra Enterprise.`;
+  return `<div class="item"><b>${esc(o.customerName||o.name||"Customer")}</b> <span class="pill">${esc(st)}</span><div>${itemLines}</div><div class="small">${esc(o.phone||o.mobile||"")} · ${date(o).toLocaleString("en-IN")}</div>${o.address?`<div class="small">${esc(o.address)}</div>`:""}<b>${money(total)}</b><div class="actions">${archived?`<span class="small">Archived order</span>`:`<select class="btn gray" data-status="${esc(o.id)}"><option value="pending" ${st==="pending"?"selected":""}>Pending</option><option value="accepted" ${st==="accepted"?"selected":""}>Accepted</option><option value="processing" ${st==="processing"?"selected":""}>Processing</option><option value="shipped" ${st==="shipped"?"selected":""}>Shipped</option><option value="delivered" ${st==="delivered"?"selected":""}>Delivered</option><option value="cancelled" ${st==="cancelled"?"selected":""}>Cancelled</option><option value="rejected" ${st==="rejected"?"selected":""}>Rejected</option></select>`}${phone?`<a class="btn blue" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${phone}?text=${encodeURIComponent(waText)}">WhatsApp</a>`:""}</div></div>`;
+}
 function renderOrders(){
   const q=$("osearch").value.toLowerCase(),st=$("filter").value,per=$("period").value,now=new Date();
-  const arr=orders.filter(o=>{const text=JSON.stringify(o).toLowerCase(),d=date(o);if(q&&!text.includes(q))return false;if(st!="all"&&String(o.status||"pending").toLowerCase()!=st)return false;if(per==="today"&&d.toDateString()!=now.toDateString())return false;if(per==="month"&&(d.getMonth()!=now.getMonth()||d.getFullYear()!=now.getFullYear()))return false;return true}).sort((a,b)=>date(b)-date(a));
-  $("olist").innerHTML=arr.length?arr.map(o=>{const st=String(o.status||"pending"),total=o.total||o.amount||o.price||0,rawPhone=String(o.phone||o.mobile||"").replace(/\D/g,""),phone=rawPhone.length===10?"91"+rawPhone:(rawPhone.length===12&&rawPhone.startsWith("91")?rawPhone:"");const itemLines=Array.isArray(o.items)?o.items.map(x=>`${esc(x.productName||x.product||"Product")} × ${Number(x.quantity||1)}`).join("<br>"):`${esc(o.productName||o.product||"Product")} × ${o.quantity||1}`;const waItems=Array.isArray(o.items)?o.items.map(x=>`${x.productName||x.product||"Product"} x ${Number(x.quantity||1)} — ₹${Number(x.price||0)}`).join("\n"):`${o.productName||o.product||"Product"} x ${o.quantity||1}`;const waText=`Hello ${o.customerName||o.name||"Customer"},\n\nYour Kayra Enterprise order update:\nOrder ID: ${o.id}\nStatus: ${{pending:"Pending - order received",accepted:"Accepted - order confirmed",processing:"Processing - preparing your order",shipped:"Shipped - order dispatched",delivered:"Delivered - order completed",cancelled:"Cancelled",rejected:"Rejected"}[st]||st}\nCustomer: ${o.customerName||o.name||"Customer"}\nMobile: ${o.phone||o.mobile||""}\nItems:\n${waItems}\nTotal: ₹${total}\nAddress: ${o.address||"Not provided"}\nNote: ${o.note||"None"}\nTracking code: ${o.trackingCode||"Not available"}\nTrack order: https://jaganiketan.github.io/kayra-enterprise/?track=${o.trackingCode||""}\n\nThank you for shopping with Kayra Enterprise.`;return `<div class="item"><b>${esc(o.customerName||o.name||"Customer")}</b> <span class="pill">${esc(st)}</span><div>${itemLines}</div><div class="small">${esc(o.phone||o.mobile||"")} · ${date(o).toLocaleString("en-IN")}</div>${o.address?`<div class="small">${esc(o.address)}</div>`:""}<b>${money(total)}</b><div class="actions">${`<select class="btn gray" data-status="${o.id}"><option value="pending" ${st==="pending"?"selected":""}>Pending</option><option value="accepted" ${st==="accepted"?"selected":""}>Accepted</option><option value="processing" ${st==="processing"?"selected":""}>Processing</option><option value="shipped" ${st==="shipped"?"selected":""}>Shipped</option><option value="delivered" ${st==="delivered"?"selected":""}>Delivered</option><option value="cancelled" ${st==="cancelled"?"selected":""}>Cancelled</option><option value="rejected" ${st==="rejected"?"selected":""}>Rejected</option></select>`}${phone?`<a class="btn blue" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${phone}?text=${encodeURIComponent(waText)}">WhatsApp</a>`:""}</div></div>`}).join(""):"<div class='small'>No orders.</div>";
+  const match=o=>{const text=JSON.stringify(o).toLowerCase(),d=date(o);if(q&&!text.includes(q))return false;if(st!=="all"&&String(o.status||"pending").toLowerCase()!==st)return false;if(per==="today"&&d.toDateString()!==now.toDateString())return false;if(per==="month"&&(d.getMonth()!==now.getMonth()||d.getFullYear()!==now.getFullYear()))return false;return true};
+  const sorted=orders.filter(match).sort((a,b)=>date(b)-date(a));
+  const active=sorted.filter(o=>!isCompleted(o)&&!isCancelled(o)),done=sorted.filter(isCompleted),cancelled=sorted.filter(isCancelled);
+  $("olist").innerHTML=active.length?active.map(o=>orderCard(o)).join(""):"<div class='small'>कोई Active order नहीं है। Completed और Cancelled orders नीचे folders में हैं।</div>";
+  $("completedList").innerHTML=done.length?done.map(o=>orderCard(o,true)).join(""):"<div class='small'>No completed orders.</div>";
+  $("cancelledList").innerHTML=cancelled.length?cancelled.map(o=>orderCard(o,true)).join(""):"<div class='small'>No cancelled / rejected orders.</div>";
+  $("completedCount").textContent=done.length;$("cancelledCount").textContent=cancelled.length;
   document.querySelectorAll("[data-status]").forEach(b=>b.onchange=()=>setOrder(b.dataset.status,b.value));
 }
 async function setOrder(id,status){
@@ -294,16 +318,31 @@ async function setOrder(id,status){
 }
 function renderCustomers(){const q=$("customerSearch").value.toLowerCase();const arr=customers.filter(c=>!q||JSON.stringify(c).toLowerCase().includes(q)).sort((a,b)=>date(b.lastOrderAt||b.updatedAt)-date(a.lastOrderAt||a.updatedAt));$("customerList").innerHTML=arr.length?arr.map(c=>`<div class="item"><b>${esc(c.name||"Customer")}</b><div>${esc(c.phone||c.whatsapp||"")}</div>${c.address?`<div class="small">${esc(c.address)}</div>`:""}<div class="small">${c.marketingConsent===true?"Promotional updates opted in":"Order contact only"}</div></div>`).join(""):"<div class='small'>No customers found.</div>"}
 $("customerSearch").oninput=renderCustomers;
-$("osearch").oninput=renderOrders;$("filter").onchange=renderOrders;$("period").onchange=renderOrders;
+$("osearch").oninput=renderOrders;$("filter").onchange=renderOrders;$("period").onchange=renderOrders;\n$("monthlyPdf").onclick=()=>downloadReport("monthly");$("yearlyPdf").onclick=()=>downloadReport("yearly");
 
 function report(){
-  const completed=orders.filter(o=>["delivered","completed"].includes(String(o.status||"").toLowerCase())),sales=completed.reduce((s,o)=>s+Number(o.total||o.amount||o.price||0),0);
+  const completed=orders.filter(isCompleted),sales=completed.reduce((s,o)=>s+Number(o.total||o.amount||o.price||0),0);
   $("po").textContent=orders.filter(o=>String(o.status||"pending")==="pending").length;$("sales").textContent=money(sales);
   $("ro").textContent=orders.length;$("rc").textContent=completed.length;$("rs").textContent=money(sales);
   const m={};completed.forEach(o=>{const n=o.productName||o.product||"Product";m[n]=(m[n]||0)+Number(o.quantity||1)});
   $("best").innerHTML=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,10).map((x,i)=>`<div class="item">${i+1}. <b>${esc(x[0])}</b> — ${x[1]} sold</div>`).join("");
+  setupReportSelectors();
 }
-
+function setupReportSelectors(){
+  const month=$("reportMonth"),year=$("reportYear");if(!month||!year)return;
+  if(!month.options.length)month.innerHTML=Array.from({length:12},(_,i)=>`<option value="${i}">${new Date(2000,i,1).toLocaleString("en-IN",{month:"long"})}</option>`).join("");
+  if(!year.options.length){const ys=[...new Set(orders.map(o=>date(o).getFullYear()).filter(y=>y>2000))];if(!ys.includes(new Date().getFullYear()))ys.push(new Date().getFullYear());ys.sort((a,b)=>b-a);year.innerHTML=ys.map(y=>`<option value="${y}">${y}</option>`).join("");}
+  month.value=String(new Date().getMonth());year.value=String(new Date().getFullYear());
+}
+function downloadReport(kind){
+  const y=Number($("reportYear").value),m=Number($("reportMonth").value);
+  const rows=orders.filter(o=>{const d=date(o);return d.getFullYear()===y&&(kind==="yearly"||d.getMonth()===m)}).sort((a,b)=>date(a)-date(b));
+  const completed=rows.filter(isCompleted),cancelled=rows.filter(isCancelled),sales=completed.reduce((s,o)=>s+Number(o.total||o.amount||o.price||0),0);
+  const title=kind==="yearly"?`Annual Report ${y}`:`Monthly Report ${new Date(y,m,1).toLocaleString("en-IN",{month:"long"})} ${y}`;
+  const body=rows.map((o,i)=>`<tr><td>${i+1}</td><td>${date(o).toLocaleDateString("en-IN")}</td><td>${esc(o.id)}</td><td>${esc(o.customerName||o.name||"Customer")}</td><td>${esc(o.phone||o.mobile||"")}</td><td>${esc((o.items||[]).map(x=>(x.productName||x.product||"Product")+" x "+(x.quantity||1)).join(", ")||o.productName||o.product||"Order")}</td><td>${esc(o.status||"pending")}</td><td>${money(o.total||o.amount||o.price||0)}</td></tr>`).join("");
+  const html=`<!doctype html><html><head><meta charset="utf-8"><title>${title}</title><style>body{font-family:Arial,sans-serif;color:#172b24;padding:22px}h1{color:#07533d;margin-bottom:4px}.muted{color:#667}.stats{display:flex;gap:12px;margin:18px 0}.stats div{padding:12px;background:#eff7f3;border-radius:8px;flex:1}table{border-collapse:collapse;width:100%;font-size:11px}th,td{border:1px solid #ccd8d1;padding:7px;text-align:left}th{background:#e8f2ed} @media print{body{padding:0}@page{size:landscape;margin:12mm}}</style></head><body><h1>Kayra Enterprise</h1><h2>${title}</h2><div class="stats"><div>Total Orders<br><b>${rows.length}</b></div><div>Completed<br><b>${completed.length}</b></div><div>Cancelled / Rejected<br><b>${cancelled.length}</b></div><div>Completed Sales<br><b>${money(sales)}</b></div></div><table><thead><tr><th>#</th><th>Date</th><th>Order ID</th><th>Customer</th><th>Phone</th><th>Items</th><th>Status</th><th>Amount</th></tr></thead><tbody>${body||'<tr><td colspan="8">No orders in this period</td></tr>'}</tbody></table><p>Generated from Kayra Enterprise Admin · ${new Date().toLocaleString("en-IN")}</p><script>window.onload=()=>setTimeout(()=>window.print(),400);</script></body></html>`;
+  const w=window.open("","_blank");if(!w){alert("Popup blocked. Allow popups for this site and try again.");return;}w.document.open();w.document.write(html);w.document.close();
+}
 
 function renderCancellationRequests(){const host=$("cancelRequests");if(!host)return;const arr=cancellationRequests.filter(r=>r.status==="requested").sort((a,b)=>date(b)-date(a));host.innerHTML=arr.length?arr.map(r=>{const o=orders.find(x=>x.id===r.orderId);return `<div class="item"><b>Order: ${esc(r.orderId)}</b><div class="small">Tracking: ${esc(r.trackingCode)} · ${esc(o?.customerName||o?.name||"Customer")} · ${esc(o?.phone||o?.mobile||"")}</div><div class="small">Request: ${date(r).toLocaleString("en-IN")}</div><div class="actions"><button class="btn red" data-cancel-reject="${esc(r.id)}">Reject</button><button class="btn blue" data-cancel-approve="${esc(r.id)}">Approve cancellation</button></div></div>`}).join(""):"<div class='small'>No pending cancellation requests.</div>";document.querySelectorAll("[data-cancel-approve]").forEach(b=>b.onclick=()=>decideCancellation(b.dataset.cancelApprove,true));document.querySelectorAll("[data-cancel-reject]").forEach(b=>b.onclick=()=>decideCancellation(b.dataset.cancelReject,false))}
 async function decideCancellation(code,approve){const r=cancellationRequests.find(x=>x.id===code);if(!r)return;const o=orders.find(x=>x.id===r.orderId);if(!o){alert("Order record not found. Refresh and check the order.");return;}if(approve&&!["pending","accepted","processing"].includes(String(o.status||"pending").toLowerCase())){alert("This order is already shipped or beyond; cancellation cannot be approved.");return;}try{const batch=writeBatch(db),updatedAt=serverTimestamp();batch.update(doc(db,"cancellationRequests",code),{status:approve?"approved":"rejected",updatedAt});if(approve){batch.update(doc(db,"orders",r.orderId),{status:"cancelled",updatedAt});if(r.trackingCode)batch.update(doc(db,"publicOrderTracking",r.trackingCode),{status:"cancelled",updatedAt});}await batch.commit();cancellationRequests=cancellationRequests.map(x=>x.id===code?{...x,status:approve?"approved":"rejected"}:x);if(approve){orders=orders.map(x=>x.id===r.orderId?{...x,status:"cancelled"}:x);renderOrders();}renderCancellationRequests();msg($("orderMsg"),approve?"Cancellation approved; order marked Cancelled.":"Cancellation request rejected.","ok");}catch(e){console.error(e);msg($("orderMsg"),"Cancellation update failed: "+e.message,"err")}}
