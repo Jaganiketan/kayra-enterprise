@@ -110,13 +110,6 @@
 <div class="small">PDF मोबाइल में खुलेगा। Print विकल्प में “Save as PDF” चुनें। इसमें ग्राहक, ऑर्डर, स्थिति और बिक्री का सारांश होगा।</div>
 </div>
 
-<div class="card"><h2>🤖 Gemini AI</h2>
-<div class="small">Gemini must be called through a secure backend endpoint. Never put a Gemini secret key in this HTML.</div>
-<label>AI request<textarea id="aiPrompt" placeholder="Example: Write a professional description for this product..."></textarea></label>
-<button id="aiBtn" class="btn blue full">✨ Generate with secure AI endpoint</button>
-<pre id="aiOut" style="white-space:pre-wrap;background:#f6f6f6;padding:10px;border-radius:9px"></pre>
-</div>
-
 <div class="card danger"><h2>🛡️ Security Status</h2>
 <div class="small">Frontend checks are not the security boundary. Firestore rules must enforce admin-only writes. Cloudinary upload restrictions and Firebase App Check should be enabled for production. Secrets must remain server-side.</div>
 </div>
@@ -355,16 +348,6 @@ function renderMarketing(){
 }
 $("msearch").oninput=renderMarketing;$("refreshM").onclick=loadCustomers;$("campaignMessage").oninput=renderMarketing;
 
-$("aiBtn").onclick=async()=>{
-  const prompt=$("aiPrompt").value.trim();if(!prompt)return;
-  $("aiBtn").disabled=true;$("aiOut").textContent="Generating...";
-  try{
-    const r=await fetch("/api/gemini",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt})});
-    if(!r.ok)throw Error("Secure AI endpoint is not configured yet.");
-    const j=await r.json();$("aiOut").textContent=j.text||"No response";
-  }catch(e){$("aiOut").textContent="⚠️ "+e.message+"\n\nGemini is intentionally not called directly from this browser because an API secret must remain server-side."}
-  finally{$("aiBtn").disabled=false}
-};
 </script>
 </body>
 </html>
