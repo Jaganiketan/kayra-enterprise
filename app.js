@@ -135,12 +135,13 @@ $('checkoutForm').onsubmit=async e=>{
     const order={trackingCode,customerName:name,name,phone,mobile:phone,address,note,items:lines,productName:lines.length===1?lines[0].productName:`${lines.length} products`,product:lines.length===1?lines[0].productName:'Multiple products',quantity:orderQuantity,total,amount:total,price:total,status:'pending',source:'website_v2',createdAt:serverTimestamp(),updatedAt:serverTimestamp()};
     const batch=writeBatch(db);
     batch.set(orderRef,{...order,marketingConsent});
-    if(marketingConsent){
-      const customerRef=doc(collection(db,'customers'));
-      batch.set(customerRef,{name,phone,marketingConsent:true,consentAt:serverTimestamp(),source:'website_checkout',createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
-    }
     batch.set(doc(db,'publicOrderTracking',trackingCode),{orderId:orderRef.id,status:'pending',items:lines.map(x=>x.productName+' x '+x.quantity),total,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
     await batch.commit();
+    // Save promotional contact separately so a rules mismatch can never block the customer's order.
+    if(marketingConsent){
+      try{await addDoc(collection(db,'customers'),{name,phone,marketingConsent:true,consentAt:serverTimestamp(),source:'website_checkout',createdAt:serverTimestamp(),updatedAt:serverTimestamp()});}
+      catch(marketingErr){console.warn('Order placed, but opted-in marketing record could not be saved. Check Firestore customer create rules:',marketingErr);}
+    }
     // Do not create a marketing/customer record without explicit consent.
     saveMyOrder({code:trackingCode,total,products:lines.map(x=>{const p=products.find(v=>v.id===x.productId);return {name:x.productName,quantity:x.quantity,image:p?imageOf(p):''}}),date:new Date().toLocaleString('en-IN')});
     cart=[];saveCart();formEl.reset();$('checkoutModal').classList.remove('open');
