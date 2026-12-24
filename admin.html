@@ -138,7 +138,7 @@ import { signInWithEmailAndPassword,onAuthStateChanged,signOut } from "https://w
 
 const ADMIN_UID="nXHIW6ntWCZilxyxoupg9kgATsy2";
 const CLOUD="dzasxahe9", PRESET="shopupload";
-let products=[], orders=[], categories=[], customers=[], cancellationRequests=[], ordersUnsubscribe=null;
+let products=[], orders=[], categories=[], customers=[], cancellationRequests=[], ordersUnsubscribe=null, cancellationUnsubscribe=null;
 const $=id=>document.getElementById(id);
 const money=x=>"₹"+Number(x||0).toLocaleString("en-IN");
 const esc=x=>String(x??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));
@@ -153,16 +153,16 @@ $("loginBtn").onclick=async()=>{
 $("logout").onclick=()=>signOut(auth);
 
 onAuthStateChanged(auth,async u=>{
-  if(!u){if(ordersUnsubscribe){ordersUnsubscribe();ordersUnsubscribe=null;}$("login").classList.remove("hidden");$("panel").classList.add("hidden");return}
+  if(!u){if(ordersUnsubscribe){ordersUnsubscribe();ordersUnsubscribe=null;}if(cancellationUnsubscribe){cancellationUnsubscribe();cancellationUnsubscribe=null;}$("login").classList.remove("hidden");$("panel").classList.add("hidden");return}
   if(u.uid!==ADMIN_UID){await signOut(auth);msg($("loginMsg"),"❌ Admin access denied.","err");return}
   $("login").classList.add("hidden");$("panel").classList.remove("hidden");$("user").textContent=u.email||"Admin";
   await Promise.all([
     loadProducts().catch(e=>msg($("mainMsg"),"Products could not be loaded: "+e.message,"err")),
     loadCategories().catch(e=>msg($("mainMsg"),"Categories could not be loaded: "+e.message,"err")),
     loadCustomers().catch(e=>console.warn("Customer directory unavailable:",e)),
-     loadCancellationRequests().catch(e=>console.warn("Cancellation requests unavailable:",e))
+     Promise.resolve()
   ]);
-  subscribeOrders();
+  subscribeOrders();\n  subscribeCancellationRequests();
 });
 
 async function cloudUpload(file){
@@ -175,7 +175,7 @@ async function cloudUpload(file){
 }
 
 async function loadProducts(){const s=await getDocs(collection(db,"products"));products=s.docs.map(d=>({id:d.id,...d.data()}));$("tp").textContent=products.length;renderProducts()}
-function subscribeOrders(){
+function subscribeCancellationRequests(){if(cancellationUnsubscribe)cancellationUnsubscribe();cancellationUnsubscribe=onSnapshot(collection(db,"cancellationRequests"),s=>{cancellationRequests=s.docs.map(d=>({id:d.id,...d.data()}));renderCancellationRequests()},e=>console.warn("Cancellation requests unavailable:",e));}\nfunction subscribeOrders(){
   if(ordersUnsubscribe)ordersUnsubscribe();
   ordersUnsubscribe=onSnapshot(collection(db,"orders"),s=>{orders=s.docs.map(d=>({id:d.id,...d.data()}));$("to").textContent=orders.length;renderOrders();report()},e=>msg($("orderMsg"),"Order updates unavailable: "+e.message,"err"));
 }
@@ -302,7 +302,7 @@ function report(){
   $("best").innerHTML=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,10).map((x,i)=>`<div class="item">${i+1}. <b>${esc(x[0])}</b> — ${x[1]} sold</div>`).join("");
 }
 
-async function loadCancellationRequests(){const s=await getDocs(collection(db,"cancellationRequests"));cancellationRequests=s.docs.map(d=>({id:d.id,...d.data()}));renderCancellationRequests()}
+
 function renderCancellationRequests(){const host=$("cancelRequests");if(!host)return;const arr=cancellationRequests.filter(r=>r.status==="requested").sort((a,b)=>date(b)-date(a));host.innerHTML=arr.length?arr.map(r=>{const o=orders.find(x=>x.id===r.orderId);return `<div class="item"><b>Order: ${esc(r.orderId)}</b><div class="small">Tracking: ${esc(r.trackingCode)} · ${esc(o?.customerName||o?.name||"Customer")} · ${esc(o?.phone||o?.mobile||"")}</div><div class="small">Request: ${date(r).toLocaleString("en-IN")}</div><div class="actions"><button class="btn red" data-cancel-reject="${esc(r.id)}">Reject</button><button class="btn blue" data-cancel-approve="${esc(r.id)}">Approve cancellation</button></div></div>`}).join(""):"<div class='small'>No pending cancellation requests.</div>";document.querySelectorAll("[data-cancel-approve]").forEach(b=>b.onclick=()=>decideCancellation(b.dataset.cancelApprove,true));document.querySelectorAll("[data-cancel-reject]").forEach(b=>b.onclick=()=>decideCancellation(b.dataset.cancelReject,false))}
 async function decideCancellation(code,approve){const r=cancellationRequests.find(x=>x.id===code);if(!r)return;const o=orders.find(x=>x.id===r.orderId);if(!o){alert("Order record not found. Refresh and check the order.");return;}if(approve&&!["pending","accepted","processing"].includes(String(o.status||"pending").toLowerCase())){alert("This order is already shipped or beyond; cancellation cannot be approved.");return;}try{const batch=writeBatch(db),updatedAt=serverTimestamp();batch.update(doc(db,"cancellationRequests",code),{status:approve?"approved":"rejected",updatedAt});if(approve){batch.update(doc(db,"orders",r.orderId),{status:"cancelled",updatedAt});if(r.trackingCode)batch.update(doc(db,"publicOrderTracking",r.trackingCode),{status:"cancelled",updatedAt});}await batch.commit();await loadCancellationRequests();msg($("orderMsg"),approve?"Cancellation approved; order marked Cancelled.":"Cancellation request rejected.","ok");}catch(e){console.error(e);msg($("orderMsg"),"Cancellation update failed: "+e.message,"err")}}
 function renderMarketing(){
