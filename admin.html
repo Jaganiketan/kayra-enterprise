@@ -162,7 +162,8 @@ onAuthStateChanged(auth,async u=>{
     loadCustomers().catch(e=>console.warn("Customer directory unavailable:",e)),
      Promise.resolve()
   ]);
-  subscribeOrders();\n  subscribeCancellationRequests();
+  subscribeOrders();
+  subscribeCancellationRequests();
 });
 
 async function cloudUpload(file){
