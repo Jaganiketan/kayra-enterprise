@@ -128,13 +128,17 @@ $('checkoutForm').onsubmit=async e=>{
   if(!lines.length){$('checkoutMessage').textContent='Your cart needs refreshing. Please add products again.';return;}
   const orderQuantity=lines.reduce((s,x)=>s+x.quantity,0);
   if(orderQuantity>100){$('checkoutMessage').textContent='One order can contain a maximum of 100 pieces. Please reduce the quantity.';return;}
-  const total=lines.reduce((s,x)=>s+x.lineTotal,0),btn=$('placeOrder');btn.disabled=true;btn.innerHTML='Submitting…';$('checkoutMessage').textContent='';
+  const total=lines.reduce((s,x)=>s+x.lineTotal,0),marketingConsent=$('marketingConsent')?.checked===true,btn=$('placeOrder');btn.disabled=true;btn.innerHTML='Submitting…';$('checkoutMessage').textContent='';
   try{
     const trackingCode=makeTrackingCode();
     const orderRef=doc(collection(db,'orders'));
     const order={trackingCode,customerName:name,name,phone,mobile:phone,address,note,items:lines,productName:lines.length===1?lines[0].productName:`${lines.length} products`,product:lines.length===1?lines[0].productName:'Multiple products',quantity:orderQuantity,total,amount:total,price:total,status:'pending',source:'website_v2',createdAt:serverTimestamp(),updatedAt:serverTimestamp()};
     const batch=writeBatch(db);
-    batch.set(orderRef,order);
+    batch.set(orderRef,{...order,marketingConsent});
+    if(marketingConsent){
+      const customerRef=doc(collection(db,'customers'));
+      batch.set(customerRef,{name,phone,marketingConsent:true,consentAt:serverTimestamp(),source:'website_checkout',createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+    }
     batch.set(doc(db,'publicOrderTracking',trackingCode),{orderId:orderRef.id,status:'pending',items:lines.map(x=>x.productName+' x '+x.quantity),total,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
     await batch.commit();
     // Do not create a marketing/customer record without explicit consent.
