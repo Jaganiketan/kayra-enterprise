@@ -38,3 +38,11 @@
 .my-order-meta>span{font-size:15px;color:var(--green)}
 .my-order-meta .primary-btn{padding:9px 13px;font-size:10px;margin-top:4px}
 @media(max-width:600px){.my-order-card{grid-template-columns:1fr}.my-order-meta{grid-template-columns:1fr 1fr;align-items:center}.my-order-meta .primary-btn{grid-column:1/-1}}
+
+
+/* Optional checkout marketing consent */
+.marketing-consent{display:flex!important;align-items:flex-start;gap:11px;padding:13px 14px;margin:16px 0 18px!important;border:1px solid var(--line);border-radius:6px;background:#fbfcfa;cursor:pointer}
+.marketing-consent input{width:18px!important;height:18px;flex:0 0 18px;margin:2px 0 0!important;accent-color:var(--green)}
+.marketing-consent span{display:grid;gap:5px}
+.marketing-consent b{font-size:12px;color:var(--ink)}
+.marketing-consent small{font-size:10px;line-height:1.55;color:#78847b;font-weight:400}
